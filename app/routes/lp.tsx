@@ -1,0 +1,447 @@
+import "@fontsource/figtree/latin-400.css";
+import "@fontsource/figtree/latin-500.css";
+import "@fontsource/figtree/latin-600.css";
+import "@fontsource/manrope/latin-500.css";
+import "@fontsource/manrope/latin-600.css";
+import "@fontsource/manrope/latin-700.css";
+import "~/styles/lp.css";
+
+import { gql } from "@shopify/hydrogen";
+import { useCallback, useMemo, useState } from "react";
+import { data as dataResponse, redirect } from "react-router";
+
+import { BuyBox, type Pick } from "~/components/lp/BuyBox";
+import { SaleContext } from "~/components/lp/Countdown";
+import { HeroGallery } from "~/components/lp/HeroGallery";
+import { Announcement, Footer, Header, StickyBar } from "~/components/lp/LpChrome";
+import {
+  type LpImage,
+  type LpVariant,
+  buildProductModel,
+  bundleOffers,
+  findVariant,
+  formatMoney,
+} from "~/components/lp/product";
+import { type Review, Reviews, reviewSummary } from "~/components/lp/Reviews";
+import { BeforeAfter, Bento, Faq, FinalCta, ShadeFinder, SizeGuide } from "~/components/lp/Sections";
+import { type LpCartLine, useLpCheckout } from "~/components/lp/useLpCheckout";
+import { storefrontClientContext } from "~/lib/context";
+import { BRAND, BUNDLE_TIERS, DEFAULT_BUNDLE_QUANTITY, SALE_END, SALE_NAME } from "~/lib/lp-config";
+
+import type { Route } from "./+types/lp";
+
+const LP_PRODUCT_QUERY = gql(`
+  query LandingPageProduct($handle: String!) {
+    product(handle: $handle) {
+      id
+      handle
+      title
+      vendor
+      options {
+        name
+        optionValues {
+          name
+          swatch {
+            color
+          }
+        }
+      }
+      images(first: 20) {
+        nodes {
+          url
+          altText
+          width
+          height
+        }
+      }
+      variants(first: 100) {
+        nodes {
+          id
+          title
+          sku
+          availableForSale
+          price {
+            amount
+            currencyCode
+          }
+          compareAtPrice {
+            amount
+            currencyCode
+          }
+          selectedOptions {
+            name
+            value
+          }
+          image {
+            url
+            altText
+            width
+            height
+          }
+        }
+      }
+      # Section photos, uploaded on the product in Shopify admin (Metafields).
+      # Empty slots hide the photo (bento) or the whole section (before/after).
+      lpBentoImages: metafield(namespace: "custom", key: "lp_bento_images") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+        references(first: 4) {
+          nodes {
+            ... on MediaImage {
+              image {
+                url
+                altText
+                width
+                height
+              }
+            }
+          }
+        }
+      }
+      lpBeforeImage: metafield(namespace: "custom", key: "lp_before_image") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+      lpAfterImage: metafield(namespace: "custom", key: "lp_after_image") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
+            }
+          }
+        }
+      }
+    }
+    # Customer reviews: "Review" metaobject entries in Shopify admin (see parseReviews).
+    reviews: metaobjects(type: "review", first: 50) {
+      nodes {
+        id
+        updatedAt
+        fields {
+          key
+          value
+          reference {
+            ... on MediaImage {
+              image {
+                url
+                altText
+                width
+                height
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+type MetafieldFile = { __typename?: string; image?: LpImage | null } | null | undefined;
+
+function metafieldImage(file: MetafieldFile): LpImage | null {
+  return file && "image" in file && file.image ? file.image : null;
+}
+
+/** Images of a file metafield, whether its definition is "List of files" or "One file". */
+function metafieldImages(
+  field: { reference?: MetafieldFile; references?: { nodes: MetafieldFile[] } | null } | null | undefined,
+): LpImage[] {
+  const files = field?.references ? field.references.nodes : field?.reference ? [field.reference] : [];
+  return files.map(metafieldImage).filter((image): image is LpImage => Boolean(image));
+}
+
+type ReviewNode = {
+  id: string;
+  updatedAt: string;
+  fields: Array<{ key: string; value?: string | null; reference?: MetafieldFile }>;
+};
+
+/**
+ * Review metaobject fields: name, rating (integer or Shopify "Rating" type), review
+ * (or body), and optional title, location, date, photo and verified. Entries missing
+ * a name, text or a 1–5 rating are skipped. Newest first by `date`, then by last edit.
+ */
+function parseReviews(nodes: ReviewNode[]): Review[] {
+  const reviews: Array<Review & { sortKey: string }> = [];
+  for (const node of nodes) {
+    const field = (key: string) => node.fields.find((candidate) => candidate.key === key);
+    const text = (key: string) => field(key)?.value?.trim() || null;
+    let ratingValue = text("rating");
+    if (ratingValue?.startsWith("{")) {
+      try {
+        ratingValue = String((JSON.parse(ratingValue) as { value?: unknown }).value ?? "");
+      } catch {
+        ratingValue = null;
+      }
+    }
+    const rating = Number(ratingValue);
+    const name = text("name");
+    const body = text("review") ?? text("body");
+    if (!name || !body || !Number.isFinite(rating) || rating < 1 || rating > 5) continue;
+    reviews.push({
+      id: node.id,
+      name,
+      rating: Math.round(rating * 10) / 10,
+      title: text("title"),
+      body,
+      location: text("location"),
+      date: text("date"),
+      photo: metafieldImage(field("photo")?.reference),
+      verified: text("verified") === "true",
+      sortKey: text("date") ?? node.updatedAt,
+    });
+  }
+  return reviews
+    .sort((a, b) => b.sortKey.localeCompare(a.sortKey))
+    .map(({ sortKey: _sortKey, ...review }) => review);
+}
+
+export const handle = { storeChrome: false };
+
+export function meta({ data }: Route.MetaArgs) {
+  if (!data?.product) return [{ title: BRAND.name }];
+  const tagline = data.saleActive ? `${SALE_NAME} bundle pricing` : "Seamless shaping bodysuit";
+  return [
+    { title: `${BRAND.name} ${data.product.title}: ${tagline}` },
+    {
+      name: "description",
+      content:
+        "Seamless shaping bodysuit with built-in cups and mid-thigh legs. Mix shades and sizes in a bundle. Free shipping worldwide.",
+    },
+  ];
+}
+
+export async function loader({ context, params }: Route.LoaderArgs) {
+  const handle = params.handle;
+  if (!handle) throw new Response("Not Found", { status: 404 });
+
+  const storefrontClient = context.get(storefrontClientContext);
+  const { data, errors } = await storefrontClient.graphql(LP_PRODUCT_QUERY, { variables: { handle } });
+  if (errors?.length) {
+    console.error(`Landing page product query failed: ${errors.map((error) => error.message).join("\n")}`);
+  }
+  if (!data?.product) throw new Response("Not Found", { status: 404 });
+
+  return {
+    product: data.product,
+    reviews: parseReviews((data.reviews?.nodes ?? []) as ReviewNode[]),
+    saleActive: Date.now() < SALE_END,
+  };
+}
+
+const LP_CHECKOUT_MUTATION = gql(`
+  mutation LandingPageCheckout($lines: [CartLineInput!]!) {
+    cartCreate(input: { lines: $lines }) {
+      cart {
+        checkoutUrl
+      }
+      userErrors {
+        message
+      }
+    }
+  }
+`);
+
+const VARIANT_GID = /^gid:\/\/shopify\/ProductVariant\/\d+$/;
+
+/** Validates the posted lines; returns null for anything malformed. */
+function parseLines(raw: FormDataEntryValue | null): LpCartLine[] | null {
+  if (typeof raw !== "string") return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed) || parsed.length === 0 || parsed.length > 10) return null;
+  const lines: LpCartLine[] = [];
+  for (const line of parsed as Array<Record<string, unknown>>) {
+    const { merchandiseId, quantity } = line ?? {};
+    if (typeof merchandiseId !== "string" || !VARIANT_GID.test(merchandiseId)) return null;
+    if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) return null;
+    lines.push({ merchandiseId, quantity, attributes: [] });
+  }
+  return lines;
+}
+
+/**
+ * Direct checkout: a fresh cart with only the posted lines, then straight to
+ * Shopify checkout through its `checkoutUrl`. No store cart, no cart drawer.
+ */
+export async function action({ context, request }: Route.ActionArgs) {
+  const lines = parseLines((await request.formData()).get("lines"));
+  if (!lines) return dataResponse({ error: "Something went wrong. Please try again." }, { status: 400 });
+
+  const storefrontClient = context.get(storefrontClientContext);
+  const { data, errors } = await storefrontClient.graphql(LP_CHECKOUT_MUTATION, { variables: { lines } });
+  const checkoutUrl = data?.cartCreate?.cart?.checkoutUrl;
+  if (!checkoutUrl) {
+    const messages = [...(errors ?? []), ...(data?.cartCreate?.userErrors ?? [])].map((error) => error.message);
+    console.error(`Landing page checkout failed: ${messages.join("\n")}`);
+    return dataResponse(
+      { error: data?.cartCreate?.userErrors?.[0]?.message ?? "Checkout is unavailable right now. Please try again." },
+      { status: 502 },
+    );
+  }
+  return redirect(checkoutUrl);
+}
+
+const MAX_PICKS = Math.max(...BUNDLE_TIERS.map((tier) => tier.quantity));
+
+export default function LandingPage({ loaderData }: Route.ComponentProps) {
+  const { product, reviews, saleActive } = loaderData;
+  const variants = product.variants.nodes as LpVariant[];
+  const model = useMemo(() => buildProductModel(product.options, variants), [product.options, variants]);
+
+  // Bundle prices come from the first available variant's Shopify price and
+  // compare-at price; automatic discounts charge the bundle price at checkout.
+  const baseVariant = variants.find((variant) => variant.availableForSale) ?? variants[0];
+  const offers = useMemo(() => (baseVariant ? bundleOffers(BUNDLE_TIERS, baseVariant) : []), [baseVariant]);
+  const maxSavePercent = offers.reduce<number | null>(
+    (best, offer) => (offer.savePercent && offer.savePercent > (best ?? 0) ? offer.savePercent : best),
+    null,
+  );
+  const best = offers[offers.length - 1];
+  const fromPrice = best ? formatMoney(best.each, best.currencyCode) : null;
+
+  const firstShade = model.shades[0]?.name ?? null;
+  const [shade, setShade] = useState<string | null>(firstShade);
+  const [quantity, setQuantity] = useState(DEFAULT_BUNDLE_QUANTITY);
+  const [picks, setPicks] = useState<Pick[]>(() =>
+    Array.from({ length: MAX_PICKS }, () => ({ shade: firstShade, size: "" })),
+  );
+  const [invalidPick, setInvalidPick] = useState<number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const selected = offers.find((offer) => offer.quantity === quantity) ?? offers[0];
+  const { checkout, pending, error: checkoutError } = useLpCheckout();
+
+  const clearError = () => {
+    setInvalidPick(null);
+    setFormError(null);
+  };
+
+  /** The main shade picker (and the shade finder) set every bodysuit in the bundle. */
+  const chooseShadeForAll = useCallback((name: string) => {
+    setShade(name);
+    setPicks((current) => current.map((pick) => ({ ...pick, shade: name })));
+  }, []);
+
+  const buy = () => {
+    if (!selected) return;
+    const chosen = picks.slice(0, selected.quantity);
+    if (model.sizes.length) {
+      const missing = chosen.findIndex((pick) => !pick.size);
+      if (missing > -1) {
+        setInvalidPick(missing);
+        setFormError(selected.quantity > 1 ? `Choose a size for bodysuit ${missing + 1}.` : "Choose your size.");
+        document.getElementById(`size${missing}`)?.focus();
+        return;
+      }
+    }
+    const counts = new Map<string, number>();
+    for (const [index, pick] of chosen.entries()) {
+      const variant = model.variants.length === 1 ? model.variants[0] : findVariant(model, pick.shade, pick.size || null);
+      if (!variant || !variant.availableForSale) {
+        setInvalidPick(index);
+        setFormError(`Bodysuit ${index + 1} is sold out in that shade and size. Please choose another.`);
+        return;
+      }
+      counts.set(variant.id, (counts.get(variant.id) ?? 0) + 1);
+    }
+    clearError();
+    checkout([...counts].map(([merchandiseId, count]) => ({ merchandiseId, quantity: count, attributes: [] })));
+  };
+
+  const shadeModel = model.shades.find((option) => option.name === shade);
+
+  return (
+    <SaleContext.Provider value={saleActive}>
+      <div className="lp">
+        <a className="skip" href="#buy">
+          Skip to the bundle picker
+        </a>
+        <Announcement maxSavePercent={maxSavePercent} />
+        <Header />
+        <main id="main-content">
+          <section className="wrap grid hero" id="buy" aria-labelledby="pname">
+            <HeroGallery images={product.images.nodes} shade={shadeModel} title={product.title} />
+            <BuyBox
+              title={product.title}
+              rating={reviewSummary(reviews)}
+              model={model}
+              shade={shade}
+              onShade={(name) => {
+                chooseShadeForAll(name);
+                clearError();
+              }}
+              offers={offers}
+              selected={selected}
+              onSelect={(next) => {
+                setQuantity(next);
+                clearError();
+              }}
+              picks={picks}
+              onPickShade={(index, name) => {
+                setShade(name);
+                setPicks((current) => current.map((pick, i) => (i === index ? { ...pick, shade: name } : pick)));
+                clearError();
+              }}
+              onPickSize={(index, size) => {
+                setPicks((current) => current.map((pick, i) => (i === index ? { ...pick, size } : pick)));
+                clearError();
+              }}
+              invalidPick={invalidPick}
+              error={formError ?? checkoutError ?? null}
+              onBuy={buy}
+              pending={pending}
+            />
+          </section>
+          <Bento images={metafieldImages(product.lpBentoImages)} />
+          <BeforeAfter
+            before={metafieldImage(product.lpBeforeImage?.reference)}
+            after={metafieldImage(product.lpAfterImage?.reference)}
+          />
+          <ShadeFinder
+            shades={model.shades}
+            fromPrice={fromPrice}
+            onChoose={(name) => {
+              chooseShadeForAll(name);
+              const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              document.getElementById("buy")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+              window.setTimeout(() => {
+                document
+                  .querySelector<HTMLInputElement>(`input[name="shade"][value="${CSS.escape(name)}"]`)
+                  ?.focus({ preventScroll: true });
+              }, 400);
+            }}
+          />
+          <SizeGuide />
+          <Reviews reviews={reviews} />
+          <Faq offers={offers} />
+          <FinalCta best={best} />
+        </main>
+        <Footer />
+        <StickyBar label={fromPrice ? `From ${fromPrice} each` : product.title} watchId="atc" />
+      </div>
+    </SaleContext.Provider>
+  );
+}
