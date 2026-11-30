@@ -14,7 +14,7 @@ Things that update by themselves once you save them in Shopify: product photos, 
   - Second option named **Size**, with values **M/L**, **XL/XXL**, **3XL/4XL**. They must match the size chart.
 - **Variant images:** give every variant the photo of its shade. Picking a shade on the page jumps to that photo, and the shade finder shows it.
 - **Media order:** the first image is the first thing people see. The page shows up to 20 images.
-- **Price:** **$39.95** on every variant. **Compare-at price:** **$79.00** on every variant. The page works out "You save" and "up to 62% off" from these two numbers.
+- **Price:** **$34.95** on every variant. **Compare-at price:** optional. Without one, the page measures savings against $34.95 (bundles only, "up to 29% off"). With one, it shows the struck-through "was" price and measures savings against it.
 - **Shipping:** tick **This is a physical product** and enter the packed weight. Without it, checkout asks only for a billing address and charges no shipping.
 - **Sales channels:** the product must be available on the **Hydrogen** storefront.
 
@@ -28,7 +28,7 @@ Things that update by themselves once you save them in Shopify: product photos, 
 | Buy 3 bodysuits | **$10.00** off, **Amount off each item** | Specific products: Sculpt Bodysuit | Minimum quantity of items: **3** |
 
 - **Combinations:** leave both unticked, so the two discounts can't stack. Shopify then applies the better one.
-- **Check the totals at checkout:** 1 bodysuit = $39.95, 2 = $69.90, 3 = $89.85. Mixed shades and sizes count together, because the discount applies to the product.
+- **Check the totals at checkout:** 1 bodysuit = $34.95, 2 = $59.90, 3 = $74.85 (checked with test carts on 2026-11-30). Mixed shades and sizes count together, because the discount applies to the product.
 
 ## 3. Section photos (metafields)
 
