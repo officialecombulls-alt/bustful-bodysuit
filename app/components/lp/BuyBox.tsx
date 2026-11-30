@@ -1,4 +1,4 @@
-import { SALE_NAME } from "~/lib/lp-config";
+import { BRAND, DELIVERY_DAYS, SALE_NAME, SIZE_CHART } from "~/lib/lp-config";
 
 import { CountdownText, useDeliveryDate, useSaleActive } from "./Countdown";
 import { type BundleOffer, type ProductModel, findVariant, formatMoney } from "./product";
@@ -42,17 +42,11 @@ export function BuyBox(props: BuyBoxProps) {
     <div className="buy">
       <div style={{ display: "grid", gap: 14 }}>
         {rating ? (
-          <a
-            className="rating"
-            href="#h-reviews"
-            aria-label={`Rated ${rating.average.toFixed(1)} out of 5 from ${rating.count} review${rating.count === 1 ? "" : "s"}`}
-          >
-            <span className="rating-stars" aria-hidden="true">
-              ★★★★★<span style={{ width: `${(rating.average / 5) * 100}%` }}>★★★★★</span>
-            </span>
+          <a className="rating" href="#reviews">
+            <Stars value={rating.average} />
             <span className="rating-text">
-              <strong>{rating.average.toFixed(1)}</strong> out of 5 ({rating.count.toLocaleString("en-US")}{" "}
-              review{rating.count === 1 ? "" : "s"})
+              Rated {rating.average.toFixed(1)} from {rating.count.toLocaleString("en-US")} Review
+              {rating.count === 1 ? "" : "s"}
             </span>
           </a>
         ) : null}
@@ -247,33 +241,191 @@ export function BuyBox(props: BuyBoxProps) {
         <span>{selected ? formatMoney(selected.total, selected.currencyCode) : ""}</span>
       </button>
 
-      <div className="delivery">
+      <div className="ship-box">
+        <Icon name="truck" size={26} />
         <p>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 7h11v9H3z" />
-            <path d="M14 10h4l3 3v3h-7" />
-            <circle cx="7" cy="17.5" r="1.8" />
-            <circle cx="17" cy="17.5" r="1.8" />
-          </svg>
-          <span>
-            Order now and it arrives by <strong>{deliveryDate ?? "…"}</strong>
-          </span>
-        </p>
-        <p>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" />
-          </svg>
-          <span>Free shipping worldwide, with tracking by email</span>
-        </p>
-        <p>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M4 12a8 8 0 1 0 3-6.2" />
-            <path d="M4 4v4h4" />
-          </svg>
-          <span>Bundle discount applied at checkout, no code needed</span>
+          <b>Free Worldwide Shipping · Arrives in {DELIVERY_DAYS} Days</b>
+          <br />
+          Order today and get it by <u>{deliveryDate ?? "…"}</u>. Your tracking link is emailed when it ships.
         </p>
       </div>
+
+      <ul className="perks">
+        {rating ? (
+          <li>
+            <Icon name="star" />
+            <span>
+              Highly Rated By Our Customers <span aria-hidden="true">★★★★★</span>
+            </span>
+          </li>
+        ) : null}
+        <li>
+          <Icon name="card" />
+          <span>Secure Shopify Checkout &amp; Trusted Payments</span>
+        </li>
+        <li>
+          <Icon name="chat" />
+          <span>Fit &amp; Size Help From Our Team</span>
+        </li>
+        <li>
+          <Icon name="return" />
+          <span>30-Day Returns &amp; Size Exchanges</span>
+        </li>
+        <li>
+          <Icon name="tag" />
+          <span>Bundle Discount Applied at Checkout, No Code Needed</span>
+        </li>
+      </ul>
+
+      <div className="info-acc">
+        <details>
+          <summary>
+            Description
+            <span className="chev" aria-hidden="true" />
+          </summary>
+          <div className="info-body">
+            <p>
+              <strong>Smooth. Seamless. Bra built in.</strong>
+            </p>
+            <ul>
+              <li>Smooths your waist, tummy and thighs under fitted clothes</li>
+              <li>Built-in molded cups and wide straps, so no bra is needed</li>
+              <li>Mid-thigh legs that stop your thighs rubbing</li>
+              <li>Light compression you can wear all day</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>
+            Size &amp; Fit
+            <span className="chev" aria-hidden="true" />
+          </summary>
+          <div className="info-body">
+            <ul>
+              {SIZE_CHART.map((row) => (
+                <li key={row.size}>
+                  {row.size}: waist {row.waist[0]}–{row.waist[1]} cm, hip {row.hip[0]}–{row.hip[1]} cm
+                </li>
+              ))}
+            </ul>
+            <p>
+              Between two sizes? Choose the size for your larger measurement. <a href="#size">See the full size guide</a>.
+            </p>
+          </div>
+        </details>
+        <details>
+          <summary>
+            Details
+            <span className="chev" aria-hidden="true" />
+          </summary>
+          <div className="info-body">
+            <ul>
+              <li>Soft, breathable seamless stretch knit</li>
+              <li>Light compression through the waist and tummy</li>
+              <li>Molded cups without wires, wide straps</li>
+              <li>Mid-thigh legs knit to lie flat</li>
+              <li>One piece with no crotch opening</li>
+              <li>Shades: {model.shades.map((option) => option.name).join(", ") || "see above"}</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>
+            Care
+            <span className="chev" aria-hidden="true" />
+          </summary>
+          <div className="info-body">
+            <ul>
+              <li>Hand wash cold</li>
+              <li>Lay flat to dry</li>
+              <li>No tumble dryer: heat wears out the stretch</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>
+            Shipping &amp; Returns
+            <span className="chev" aria-hidden="true" />
+          </summary>
+          <div className="info-body">
+            <ul>
+              <li>Free shipping worldwide, with tracking by email</li>
+              <li>Estimated delivery in {DELIVERY_DAYS} days</li>
+              <li>Returns and exchanges within 30 days of delivery</li>
+              <li>Items must be unworn, unwashed, in original packaging with tags</li>
+              <li>Size exchanges are subject to stock</li>
+              <li>Damaged or wrong item? Email us within 24–48 hours of delivery with photos</li>
+            </ul>
+            <p>
+              Read the full <a href="/policies/refund-policy">refund policy</a> or email{" "}
+              <a href={`mailto:${BRAND.email}`}>{BRAND.email}</a>.
+            </p>
+          </div>
+        </details>
+      </div>
     </div>
+  );
+}
+
+/** Green stars filled to a 0–5 rating (Pear / Judge.me style). */
+export function Stars({ value, size = 15 }: { value: number; size?: number }) {
+  return (
+    <span className="stars" style={{ fontSize: size }} role="img" aria-label={`${value.toFixed(1)} out of 5 stars`}>
+      <span aria-hidden="true">★★★★★</span>
+      <span className="stars-on" aria-hidden="true" style={{ width: `${(value / 5) * 100}%` }}>
+        ★★★★★
+      </span>
+    </span>
+  );
+}
+
+const ICONS: Record<string, React.ReactNode> = {
+  truck: (
+    <>
+      <path d="M3 7h11v9H3z" />
+      <path d="M14 10h4l3 3v3h-7" />
+      <circle cx="7" cy="17.5" r="1.8" />
+      <circle cx="17" cy="17.5" r="1.8" />
+    </>
+  ),
+  star: <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" />,
+  card: (
+    <>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="M3 10h18M7 15h3" />
+    </>
+  ),
+  chat: <path d="M4 5h16v11H9l-5 4z" />,
+  return: (
+    <>
+      <path d="M4 12a8 8 0 1 0 3-6.2" />
+      <path d="M4 4v4h4" />
+    </>
+  ),
+  tag: (
+    <>
+      <path d="M3 12V4h8l10 10-8 8z" />
+      <circle cx="7.5" cy="8.5" r="1.5" />
+    </>
+  ),
+  home: (
+    <>
+      <path d="M4 11l8-7 8 7v9H4z" />
+      <path d="M10 20v-5h4v5" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+};
+
+export function Icon({ name, size = 22 }: { name: keyof typeof ICONS | string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
   );
 }

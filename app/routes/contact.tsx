@@ -1,7 +1,4 @@
-import "@fontsource/figtree/latin-400.css";
-import "@fontsource/figtree/latin-600.css";
-import "@fontsource/manrope/latin-600.css";
-import "~/styles/lp.css";
+import "~/styles/lp-styles";
 
 import { LpPage } from "~/components/lp/LpChrome";
 import { BRAND, LP_PRODUCT_HANDLE, SALE_END } from "~/lib/lp-config";

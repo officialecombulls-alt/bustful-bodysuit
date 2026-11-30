@@ -39,6 +39,7 @@ Things that update by themselves once you save them in Shopify: product photos, 
 | LP Bento images | `custom.lp_bento_images` | File → **List of files** | **On** |
 | LP Before image | `custom.lp_before_image` | File → **One file** | **On** |
 | LP After image | `custom.lp_after_image` | File → **One file** | **On** |
+| LP Compression image | `custom.lp_compression_image` | File → **One file** | **On** |
 
 Shopify fills in the key from the name, so edit it to match the table exactly.
 
@@ -52,6 +53,8 @@ Then open the product, scroll down to **Metafields**, and upload the photos.
 4. "Invisible under tight fits": back view in a tight dress, with no seams or lines showing. Square, at least 1000 × 1000.
 
 **LP Before image / LP After image:** the same person, dress, pose, camera position and light, without and then with the bodysuit. At least 1600 × 1200, with the subject centred, because phones crop the sides to a square. The "Same dress. Same light." section stays hidden until both photos are uploaded.
+
+**LP Compression image:** a cut-out product shot of the bodysuit (no model, no text) on a plain light background, portrait, at least 900 × 1100, subject centred with room on both sides for the four callout labels. Until it's uploaded, the "Compression, crafted for you" section shows the image prompt in a dashed box.
 
 Keep subjects centred. Big PNGs are fine; the Shopify CDN serves small versions.
 

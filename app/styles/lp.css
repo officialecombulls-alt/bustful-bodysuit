@@ -5,8 +5,8 @@
   --stage:#F1E2DF; --focus:#5E2340; --deep:#2E1A24;
   --r-s:10px; --r-m:16px; --r-l:24px;
   --maxw:1320px; --gutter:24px; --margin:40px;
-  --serif:Manrope, "Helvetica Neue", Arial, sans-serif;
-  --sans:Figtree, "Helvetica Neue", Arial, sans-serif;
+  --serif:Lora, Georgia, "Times New Roman", serif;
+  --sans:Inter, "Helvetica Neue", Arial, sans-serif;
 }
 @media(max-width:760px){
 .lp{--gutter:16px;--margin:20px}
@@ -369,3 +369,136 @@ body{margin:0}
 /* One-line announcement on phones */
 @media (max-width:480px){.lp .hide-sm{display:none}.lp .announce{font-size:13px;padding-inline:12px}}
 .lp .thumb{flex-shrink:0}
+
+/* ===== Type scale matched to pearshapewear.com (Lora headings, Inter text) ===== */
+.lp{font-size:14px;line-height:22px;letter-spacing:.24px}
+.lp .display{letter-spacing:normal}
+.lp .h-xl{font-size:34px;line-height:1.2;font-weight:600}
+.lp .h-l{font-size:34px;line-height:48px;font-weight:500;letter-spacing:.05em}
+.lp .h-m{font-size:26px;line-height:30px;font-weight:600}
+.lp .lede{font-size:14px;line-height:22px}
+.lp .small{font-size:12px}
+.lp .btn{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.7px}
+.lp .price-now{font-size:24px;font-weight:600}
+.lp .price-was{font-size:16px}
+.lp .price-save{font-size:13px}
+.lp .timer{font-size:13px}
+.lp .checks{font-size:14px;gap:8px}
+.lp legend{font-size:13px;font-weight:600}
+.lp .tier-name{font-size:15px}
+.lp .tier-sub,.lp .tier-gift,.lp .tier-was{font-size:13px}
+.lp .tier-total{font-size:16px}
+.lp .tier-tag{font-size:11px}
+.lp .pick-label,.lp .size-select,.lp .size-help,.lp .error{font-size:13px}
+.lp .tile h3{font-size:26px;line-height:30px;font-weight:600;letter-spacing:normal}
+.lp .tile--half h3{font-size:22px;line-height:28px}
+.lp .tile p,.lp .finder-desc,.lp .tip,.lp .final-copy p{font-size:14px;line-height:22px}
+.lp .finder-name{font-size:20px;letter-spacing:normal}
+.lp table{font-size:14px}
+.lp thead th{font-size:13px}
+.lp .care h3{font-size:22px;letter-spacing:normal}
+.lp .care dd{font-size:14px}
+.lp summary{font-size:16px;font-weight:400;letter-spacing:.32px}
+.lp details p{font-size:14px;line-height:22px}
+.lp .footer{font-size:14px}
+.lp .announce{font-size:13px;letter-spacing:.3px}
+.lp .page h1{font-size:34px;line-height:1.2;font-weight:600}
+@media (max-width:760px){
+  .lp .h-xl,.lp .page h1{font-size:28px}
+  .lp summary{font-size:14px}
+}
+
+/* Stars (green, Judge.me style) and the hero rating link */
+.lp .stars{position:relative;display:inline-block;color:#D6D6D6;letter-spacing:2px;line-height:1;white-space:nowrap}
+.lp .stars-on{position:absolute;inset:0 auto 0 0;overflow:hidden;color:#1E9E68}
+.lp .rating{gap:8px}
+.lp .rating-text{font-size:12px;text-decoration:underline;text-underline-offset:2px}
+
+/* Below the buy button (Pear layout, Bustful details) */
+.lp .ship-box{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;background:#F2F2F2;padding:15px;font-size:14px;line-height:22px}
+.lp .ship-box p{margin:0}
+.lp .ship-box b{font-weight:700}
+.lp .ship-box u{font-weight:600;text-underline-offset:2px}
+.lp .perks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.lp .perks li{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:center;font-size:13px;font-weight:500;letter-spacing:.65px}
+.lp .info-acc{border-top:1px solid #E5E5E5}
+.lp .info-acc details{border-bottom:1px solid #E5E5E5}
+.lp .info-acc summary{padding:18px 0;grid-template-columns:1fr 16px}
+.lp .chev{width:10px;height:10px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+.lp details[open] .chev{transform:rotate(-135deg) translate(-3px,-3px)}
+.lp .info-body{padding:0 0 18px;font-size:14px;line-height:22px}
+.lp .info-body p{margin:0 0 10px}
+.lp .info-body ul{margin:0 0 10px;padding-left:18px;display:grid;gap:4px}
+.lp .info-body a{text-underline-offset:2px}
+
+/* Compression section */
+.lp .comp{background:#F2F2F2}
+.lp .comp .grid{align-items:center;row-gap:40px}
+.lp .comp-copy{grid-column:1/7}
+.lp .comp-kicker{margin:0 0 8px;font-size:16px}
+.lp .comp-title{margin:0;font-family:var(--sans);font-weight:800;text-transform:uppercase;font-size:clamp(26px,3vw,34px);line-height:1.25;letter-spacing:.02em}
+.lp .comp-sub{margin:8px 0 28px;font-size:16px;color:#8A5A3C}
+.lp .comp-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:420px}
+.lp .comp-list li{display:grid;grid-template-columns:44px 1fr;gap:20px;align-items:center;background:#fff;border-radius:10px;padding:14px 20px}
+.lp .comp-swatch{width:44px;height:10px;border-radius:5px}
+.lp .comp-list strong{display:block;font-size:14px;font-weight:700}
+.lp .comp-list span span{font-size:13px}
+.lp .comp-visual{grid-column:7/13;position:relative;padding:24px 0}
+.lp .comp-media{position:relative;width:min(100%,400px);aspect-ratio:4/5;margin-inline:auto;border-radius:var(--r-l);overflow:hidden;background:#E8E8E8}
+.lp .comp-media img{width:100%;height:100%;object-fit:contain}
+.lp .comp-tag{position:absolute;z-index:2;display:inline-flex;align-items:center;gap:10px;background:#fff;border:1.5px dashed #333;border-radius:8px;padding:8px 14px;font-size:15px;white-space:nowrap}
+.lp .comp-tag--1{top:14%;left:2%}
+.lp .comp-tag--2{top:36%;right:0}
+.lp .comp-tag--3{top:58%;left:0}
+.lp .comp-tag--4{bottom:10%;right:2%}
+@media (max-width:960px){
+  .lp .comp-copy,.lp .comp-visual{grid-column:1/-1}
+  .lp .comp-list{max-width:none}
+}
+@media (max-width:600px){
+  .lp .comp-tag{font-size:12px;padding:6px 10px;gap:6px}
+  .lp .comp-tag svg{width:16px;height:16px}
+  .lp .comp-tag--2,.lp .comp-tag--4{right:0}
+  .lp .comp-tag--1,.lp .comp-tag--3{left:0}
+}
+
+/* Trust strip */
+.lp .trust{padding-block:56px;border-top:1px solid #EDEDED}
+.lp .trust-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:32px;text-align:center}
+.lp .trust-list li{display:grid;justify-items:center;gap:10px;align-content:start}
+.lp .trust-list strong{font-size:16px;font-weight:700}
+.lp .trust-list p{margin:0;font-size:14px;line-height:22px;color:#3C3C3C}
+@media (max-width:960px){.lp .trust-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 20px}.lp .trust-list li:last-child{grid-column:1/-1}}
+
+/* Reviews (Pear / Judge.me list style) */
+.lp .revs .wrap{max-width:1100px}
+.lp .revs-head{display:grid;justify-items:center;gap:14px;text-align:center;margin-bottom:32px}
+.lp .revs-head h2{margin:0;font-family:var(--serif);font-weight:500;font-size:34px;line-height:48px;letter-spacing:.05em}
+.lp .revs-summary{margin:0;display:flex;align-items:center;gap:10px;font-size:14px}
+.lp .revs-summary strong{font-size:22px;font-weight:700}
+.lp .revs-verified{display:inline-flex;align-items:center;gap:6px;background:#EDEDED;padding:2px 8px;font-size:13px}
+.lp .revs-empty{margin:0;color:var(--muted)}
+.lp .revs-write{background:#222;color:#fff;border:0;padding:9px 60px;font-size:14px;font-weight:500;cursor:not-allowed}
+.lp .revs-list{list-style:none;margin:0;padding:0;border-top:1px solid #E3E3E3}
+.lp .rev{display:grid;gap:12px;padding:28px 0;border-bottom:1px solid #E3E3E3;justify-items:start}
+.lp .rev-author{display:flex;align-items:center;gap:10px}
+.lp .rev-author > span:last-child{display:grid;line-height:1.35}
+.lp .rev-author strong{font-size:13px;font-weight:700}
+.lp .rev-avatar{width:40px;height:40px;border-radius:50%;background:#EEEEEE;display:grid;place-items:center;font-size:14px;font-weight:700}
+.lp .rev-date{font-size:13px;color:#777}
+.lp .rev-title{margin:0;font-size:13px;font-weight:700}
+.lp .rev-body{margin:0;font-size:14px;line-height:22px}
+.lp .rev-photo{border-radius:6px;object-fit:cover}
+.lp .revs-more{display:block;margin:28px auto 0;background:none;border:1px solid #222;padding:10px 28px;font-size:14px;cursor:pointer}
+.lp .comp-media .prompt{padding:12% 21%;align-items:center;text-align:center}
+.lp .comp-media .prompt p{font-size:13px;line-height:20px}
+/* Phones: callouts sit in a row under the photo instead of over it */
+@media (max-width:600px){
+  .lp .comp-visual{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0}
+  .lp .comp-media{flex:0 0 100%;margin-bottom:8px}
+  .lp .comp-tag{position:static}
+  .lp .comp-media .prompt{padding:12% 10%}
+}
+/* Sticky bar: keep the price on one line next to the button */
+.lp .sticky .btn{font-size:12px;letter-spacing:.4px;padding:0 16px;white-space:nowrap}
+.lp .sticky-text strong{font-size:15px;white-space:nowrap}

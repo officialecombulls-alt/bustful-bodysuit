@@ -1,7 +1,4 @@
-import "@fontsource/figtree/latin-400.css";
-import "@fontsource/figtree/latin-600.css";
-import "@fontsource/manrope/latin-600.css";
-import "~/styles/lp.css";
+import "~/styles/lp-styles";
 
 import { gql } from "@shopify/hydrogen";
 

@@ -1,5 +1,8 @@
+import { useState } from "react";
+
 import { shopifyImageUrl } from "~/lib/image";
 
+import { Stars } from "./BuyBox";
 import type { LpImage } from "./product";
 
 export type Review = {
@@ -20,67 +23,94 @@ export function reviewSummary(reviews: Review[]) {
   return { average: Math.round(average * 10) / 10, count: reviews.length };
 }
 
+/** "05/22/2025", as in the Judge.me widget. */
 function formatDate(value: string | null) {
   if (!value) return null;
   const date = new Date(value.length === 10 ? `${value}T12:00:00Z` : value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  return date.toLocaleDateString("en-US", { month: "2-digit", day: "2-digit", year: "numeric", timeZone: "UTC" });
 }
 
+const PAGE = 5;
+
 /**
- * "What Our Customers Say": real reviews only, from "Review" metaobject entries in
- * Shopify admin. The whole section stays hidden until there is at least one.
+ * Reviews in the Pear / Judge.me list style. Real reviews only: "Review" metaobject
+ * entries in Shopify admin. With none yet, the section says so (no invented reviews).
+ * "Write a review" is shown but disabled until a review form is connected.
  */
 export function Reviews({ reviews }: { reviews: Review[] }) {
-  if (!reviews.length) return null;
+  const [shown, setShown] = useState(PAGE);
+  const summary = reviewSummary(reviews);
+  const anyVerified = reviews.some((review) => review.verified);
+
   return (
-    <section className="section reviews" aria-labelledby="h-reviews" style={{ paddingTop: 0 }}>
-      <h2 id="h-reviews">What Our Customers Say</h2>
-      <div className="review-rail" tabIndex={0} role="region" aria-label="Customer reviews, scroll sideways">
-        {reviews.map((review) => {
-          const stars = Math.round(review.rating);
-          const date = formatDate(review.date);
-          return (
-            <article className="review" key={review.id} aria-label={`Review by ${review.name}`}>
-              {review.photo ? (
-                <div className="r-photo">
-                  <img
-                    src={shopifyImageUrl(review.photo.url, { width: 600, height: 600, crop: "center" })}
-                    alt={review.photo.altText || `Photo from ${review.name}`}
-                    width={300}
-                    height={300}
-                    loading="lazy"
-                  />
-                </div>
-              ) : null}
-              <div className="r-top">
-                <span className="r-name">
-                  {review.name}
-                  {review.location ? <span className="r-loc"> · {review.location}</span> : null}
-                </span>
-                {date ? <span className="r-date">{date}</span> : null}
-              </div>
-              {review.verified ? (
-                <span className="r-verified">
-                  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="12" cy="12" r="11" fill="#2F6FD6" />
-                    <path d="M7 12.5l3.2 3L17 9" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                  Verified customer
-                </span>
-              ) : null}
-              <span className="r-stars" role="img" aria-label={`${review.rating} out of 5 stars`}>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <span key={n} className={n <= stars ? "on" : undefined}>
-                    ★
-                  </span>
-                ))}
+    <section className="section revs" id="reviews" aria-labelledby="h-reviews">
+      <div className="wrap">
+        <header className="revs-head">
+          <h2 id="h-reviews">Reviews</h2>
+          {summary ? (
+            <p className="revs-summary">
+              <strong>{summary.average.toFixed(1)}</strong>
+              <span>
+                {summary.count} review{summary.count === 1 ? "" : "s"}
               </span>
-              {review.title ? <span className="r-title">{review.title}</span> : null}
-              <p className="r-body">{review.body}</p>
-            </article>
-          );
-        })}
+              {anyVerified ? (
+                <span className="revs-verified">
+                  <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="1" y="1" width="22" height="22" rx="3" fill="#111" />
+                    <path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  Verified
+                </span>
+              ) : null}
+            </p>
+          ) : (
+            <p className="revs-empty">No reviews yet. Reviews from customers will appear here.</p>
+          )}
+          <button className="revs-write" type="button" disabled aria-disabled="true" title="Coming soon">
+            Write a review
+          </button>
+        </header>
+
+        {reviews.length ? (
+          <ol className="revs-list">
+            {reviews.slice(0, shown).map((review) => {
+              const date = formatDate(review.date);
+              return (
+                <li className="rev" key={review.id}>
+                  <Stars value={review.rating} size={17} />
+                  <div className="rev-author">
+                    <span className="rev-avatar" aria-hidden="true">
+                      {review.name.trim().charAt(0).toUpperCase()}
+                    </span>
+                    <span>
+                      <strong>{review.name}</strong>
+                      {date ? <span className="rev-date">{date}</span> : null}
+                    </span>
+                  </div>
+                  {review.title ? <p className="rev-title">{review.title}</p> : null}
+                  <p className="rev-body">{review.body}</p>
+                  {review.photo ? (
+                    <img
+                      className="rev-photo"
+                      src={shopifyImageUrl(review.photo.url, { width: 240, height: 240, crop: "center" })}
+                      alt={review.photo.altText || `Photo from ${review.name}`}
+                      width={120}
+                      height={120}
+                      loading="lazy"
+                    />
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        ) : null}
+
+        {reviews.length > shown ? (
+          <button className="revs-more" type="button" onClick={() => setShown((count) => count + PAGE)}>
+            Show more reviews
+          </button>
+        ) : null}
       </div>
     </section>
   );

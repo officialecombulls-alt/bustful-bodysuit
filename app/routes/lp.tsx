@@ -1,10 +1,4 @@
-import "@fontsource/figtree/latin-400.css";
-import "@fontsource/figtree/latin-500.css";
-import "@fontsource/figtree/latin-600.css";
-import "@fontsource/manrope/latin-500.css";
-import "@fontsource/manrope/latin-600.css";
-import "@fontsource/manrope/latin-700.css";
-import "~/styles/lp.css";
+import "~/styles/lp-styles";
 
 import { gql } from "@shopify/hydrogen";
 import { useCallback, useMemo, useState } from "react";
@@ -22,6 +16,7 @@ import {
   findVariant,
   formatMoney,
 } from "~/components/lp/product";
+import { Compression, TrustStrip } from "~/components/lp/PearSections";
 import { type Review, Reviews, reviewSummary } from "~/components/lp/Reviews";
 import { BeforeAfter, Bento, Faq, FinalCta, ShadeFinder, SizeGuide } from "~/components/lp/Sections";
 import { type LpCartLine, useLpCheckout } from "~/components/lp/useLpCheckout";
@@ -102,6 +97,18 @@ const LP_PRODUCT_QUERY = gql(`
                 width
                 height
               }
+            }
+          }
+        }
+      }
+      lpCompressionImage: metafield(namespace: "custom", key: "lp_compression_image") {
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+              width
+              height
             }
           }
         }
@@ -420,6 +427,7 @@ export default function LandingPage({ loaderData }: Route.ComponentProps) {
             before={metafieldImage(product.lpBeforeImage?.reference)}
             after={metafieldImage(product.lpAfterImage?.reference)}
           />
+          <Compression image={metafieldImage(product.lpCompressionImage?.reference)} />
           <ShadeFinder
             shades={model.shades}
             fromPrice={fromPrice}
@@ -438,6 +446,7 @@ export default function LandingPage({ loaderData }: Route.ComponentProps) {
           <Reviews reviews={reviews} />
           <Faq offers={offers} />
           <FinalCta best={best} />
+          <TrustStrip />
         </main>
         <Footer />
         <StickyBar label={fromPrice ? `From ${fromPrice} each` : product.title} watchId="atc" />
