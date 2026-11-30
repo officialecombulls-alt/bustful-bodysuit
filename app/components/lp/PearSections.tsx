@@ -31,7 +31,7 @@ export function Compression({ image }: { image: LpImage | null }) {
       <div className="wrap grid">
         <div className="comp-copy">
           <p className="comp-kicker">From smooth to sculpted.</p>
-          <h2 className="comp-title" id="h-comp">
+          <h2 className="display h-l comp-title" id="h-comp">
             Compression,
             <br />
             crafted for you.

@@ -237,8 +237,9 @@ export function BuyBox(props: BuyBoxProps) {
       ) : null}
 
       <button className="btn btn--block" type="button" id="atc" onClick={props.onBuy} disabled={pending || !selected}>
-        <span>{pending ? "Going to checkout…" : selected && selected.quantity > 1 ? `Buy ${selected.quantity} now` : "Buy now"}</span>
-        <span>{selected ? formatMoney(selected.total, selected.currencyCode) : ""}</span>
+        {pending
+          ? "Going to checkout…"
+          : `Add to Cart${selected ? ` · ${formatMoney(selected.total, selected.currencyCode)}` : ""}`}
       </button>
 
       <div className="ship-box">

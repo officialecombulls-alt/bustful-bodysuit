@@ -186,7 +186,7 @@
 .lp .ba-label--l{left:18px}
 .lp .ba-label--r{right:18px}
 .lp .ba-handle{position:absolute;top:0;bottom:0;left:var(--pos,50%);width:2px;background:var(--plum);transform:translateX(-1px);z-index:2;pointer-events:none}
-.lp .ba-handle::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid var(--plum);transform:translate(-50%,-50%)}
+.lp .ba-knob{position:absolute;top:50%;left:50%;width:48px;height:48px;border-radius:50%;background:#fff;border:2px solid var(--plum);color:var(--plum);display:grid;place-items:center;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(0,0,0,.18)}
 .lp .ba-range{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:3}
 .lp .ba:has(.ba-range:focus-visible){outline:2px solid var(--focus);outline-offset:4px}
 @media(max-width:960px){
@@ -436,7 +436,7 @@ body{margin:0}
 .lp .comp .grid{align-items:center;row-gap:40px}
 .lp .comp-copy{grid-column:1/7}
 .lp .comp-kicker{margin:0 0 8px;font-size:16px}
-.lp .comp-title{margin:0;font-family:var(--sans);font-weight:800;text-transform:uppercase;font-size:clamp(26px,3vw,34px);line-height:1.25;letter-spacing:.02em}
+.lp .comp-title{margin:0}
 .lp .comp-sub{margin:8px 0 28px;font-size:16px;color:#8A5A3C}
 .lp .comp-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:420px}
 .lp .comp-list li{display:grid;grid-template-columns:44px 1fr;gap:20px;align-items:center;background:#fff;border-radius:10px;padding:14px 20px}
@@ -528,3 +528,7 @@ body{margin:0}
   .lp .label-col{margin-top:var(--head-gap)}
   .lp .footer .wrap{padding-bottom:104px}
 }
+
+/* Hero buy button: black, "Add to Cart · total" */
+.lp #atc{background:#111;justify-content:center;text-transform:none;font-size:16px;letter-spacing:.3px}
+.lp #atc:hover{background:#000}

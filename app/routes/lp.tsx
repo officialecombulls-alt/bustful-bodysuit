@@ -338,10 +338,12 @@ export default function LandingPage({ loaderData }: Route.ComponentProps) {
   const fromPrice = best ? formatMoney(best.each, best.currencyCode) : null;
 
   const firstShade = model.shades[0]?.name ?? null;
+  /** Every bodysuit starts on the first size option (customers change it per bodysuit). */
+  const firstSize = model.sizes[0] ?? "";
   const [shade, setShade] = useState<string | null>(firstShade);
   const [quantity, setQuantity] = useState(DEFAULT_BUNDLE_QUANTITY);
   const [picks, setPicks] = useState<Pick[]>(() =>
-    Array.from({ length: MAX_PICKS }, () => ({ shade: firstShade, size: "" })),
+    Array.from({ length: MAX_PICKS }, () => ({ shade: firstShade, size: firstSize })),
   );
   const [invalidPick, setInvalidPick] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);

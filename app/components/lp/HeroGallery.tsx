@@ -37,10 +37,13 @@ export function HeroGallery({
     setActive(index);
   }, []);
 
-  // A new shade shows its own photo first.
+  // The page opens on the first gallery photo; only a shade the customer picks
+  // afterwards jumps to that shade's photo.
   const shadeImageUrl = shade?.image?.url;
+  const lastShadeUrl = useRef(shadeImageUrl);
   useEffect(() => {
-    if (!shadeImageUrl) return;
+    if (!shadeImageUrl || shadeImageUrl === lastShadeUrl.current) return;
+    lastShadeUrl.current = shadeImageUrl;
     const index = images.findIndex((image) => sameImage(image.url, shadeImageUrl));
     if (index >= 0) goTo(index);
   }, [shadeImageUrl, images, goTo]);

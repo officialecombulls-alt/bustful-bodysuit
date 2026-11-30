@@ -138,7 +138,14 @@ export function BeforeAfter({ before, after }: { before: LpImage | null; after: 
           <span className="ba-label ba-label--r" aria-hidden="true">
             With {BRAND.name}
           </span>
-          <div className="ba-handle" aria-hidden="true" />
+          <div className="ba-handle" aria-hidden="true">
+            <span className="ba-knob">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 6l-6 6 6 6" />
+                <path d="M15 6l6 6-6 6" />
+              </svg>
+            </span>
+          </div>
           <input
             className="ba-range"
             type="range"
