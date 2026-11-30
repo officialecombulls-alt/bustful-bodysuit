@@ -502,3 +502,29 @@ body{margin:0}
 /* Sticky bar: keep the price on one line next to the button */
 .lp .sticky .btn{font-size:12px;letter-spacing:.4px;padding:0 16px;white-space:nowrap}
 .lp .sticky-text strong{font-size:15px;white-space:nowrap}
+
+/* ===== Section spacing: one scale for the whole page =====
+   --sec-y is the space above and below every section's content:
+   96px on desktop, scaling down to 48px on phones. Tinted sections keep
+   their own padding top and bottom; two white sections in a row share one
+   gap instead of doubling it. */
+.lp{--sec-y:clamp(48px,6.4vw,96px);--head-gap:clamp(24px,3.2vw,40px)}
+.lp .section{padding-block:var(--sec-y)}
+.lp .section-head{margin-bottom:var(--head-gap)}
+.lp .hero{padding-block:clamp(16px,2.2vw,32px) var(--sec-y)}
+.lp .hero + .section:not(.section--tint),
+.lp .section:not(.section--tint) + .section:not(.section--tint){padding-top:0}
+.lp .section--tint{background:var(--nude-ground)}
+.lp .comp.section--tint{background:#F2F2F2}
+.lp .comp-visual{padding:0}
+.lp .revs-head{margin-bottom:var(--head-gap)}
+.lp .final .wrap{padding-block:var(--sec-y)}
+.lp .trust{padding-block:calc(var(--sec-y) * .75)}
+.lp .footer .wrap{padding-block:calc(var(--sec-y) * .75) 32px}
+@media (max-width:960px){
+  .lp .hero{row-gap:28px}
+  .lp .ba{margin-top:var(--head-gap)}
+  .lp .faq-list{margin-top:var(--head-gap)}
+  .lp .label-col{margin-top:var(--head-gap)}
+  .lp .footer .wrap{padding-bottom:104px}
+}

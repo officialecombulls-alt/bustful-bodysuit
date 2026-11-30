@@ -27,7 +27,7 @@ const Check = () => (
  */
 export function Compression({ image }: { image: LpImage | null }) {
   return (
-    <section className="section comp" aria-labelledby="h-comp">
+    <section className="section section--tint comp" aria-labelledby="h-comp">
       <div className="wrap grid">
         <div className="comp-copy">
           <p className="comp-kicker">From smooth to sculpted.</p>

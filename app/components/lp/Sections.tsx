@@ -68,7 +68,7 @@ const BENTO = [
  */
 export function Bento({ images }: { images: LpImage[] }) {
   return (
-    <section className="section" aria-labelledby="h-replace" style={{ paddingTop: 0 }}>
+    <section className="section" aria-labelledby="h-replace">
       <div className="wrap grid">
         <div className="section-head">
           <h2 className="display h-l" id="h-replace">
@@ -115,7 +115,7 @@ export function BeforeAfter({ before, after }: { before: LpImage | null; after: 
   const [position, setPosition] = useState(50);
   if (!before || !after) return null;
   return (
-    <section className="section" aria-labelledby="h-ba" style={{ paddingTop: 0 }}>
+    <section className="section" aria-labelledby="h-ba">
       <div className="wrap grid">
         <div className="ba-copy">
           <h2 className="display h-l" id="h-ba">
@@ -169,7 +169,7 @@ export function ShadeFinder({
   if (!shade) return null;
   const count = ["Zero", "One", "Two", "Three", "Four", "Five", "Six"][shades.length] ?? String(shades.length);
   return (
-    <section className="section" aria-labelledby="h-shades" style={{ background: "var(--nude-ground)" }}>
+    <section className="section section--tint" aria-labelledby="h-shades">
       <div className="wrap grid">
         <div className="section-head">
           <h2 className="display h-l" id="h-shades">
@@ -367,7 +367,7 @@ export function Faq({ offers }: { offers: BundleOffer[] }) {
     ],
   ];
   return (
-    <section className="section" aria-labelledby="h-faq" style={{ background: "var(--nude-ground)" }}>
+    <section className="section section--tint" aria-labelledby="h-faq">
       <div className="wrap grid">
         <div className="faq-head">
           <h2 className="display h-l" id="h-faq">
