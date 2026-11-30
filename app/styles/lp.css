@@ -330,7 +330,7 @@ body{margin:0}
 
 /* Bento / before-after media from Shopify */
 .lp .tile .media img,.lp .ba-layer img{width:100%;height:100%;object-fit:cover}
-.lp .tile .media{background:var(--stage)}
+.lp .tile .media:has(img){background:var(--stage)}
 
 /* Reviews from Shopify (Bustful card style) */
 .lp .review .r-photo{overflow:hidden;background:var(--stage)}

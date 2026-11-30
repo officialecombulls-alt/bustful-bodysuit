@@ -32,6 +32,7 @@ const BENTO = [
     className: "tile tile--big",
     ratio: 4 / 5,
     sizes: "(max-width: 960px) 100vw, 640px",
+    prompt: "Waist-up side profile of a model in the Cocoa bodysuit, one hand on her waist, showing one smooth line from bust to hip. Warm beige backdrop, soft daylight, body unretouched.",
     title: "Smooths without squeezing",
     text: "Light compression through the waist and tummy evens out lines under fitted outfits. You can still sit, eat and breathe normally.",
   },
@@ -39,6 +40,7 @@ const BENTO = [
     className: "tile tile--wide",
     ratio: 16 / 7,
     sizes: "(max-width: 960px) 100vw, 640px",
+    prompt: "Close crop of bust and shoulders in the Black bodysuit: molded cups and wide straps lying flat, model in a low-back top with no bra straps showing.",
     title: "Your bra is built in",
     text: "Molded cups lift without wires. Wide straps spread the weight so nothing slips or digs in.",
   },
@@ -46,6 +48,7 @@ const BENTO = [
     className: "tile tile--half",
     ratio: 1,
     sizes: "(max-width: 600px) 100vw, (max-width: 960px) 50vw, 320px",
+    prompt: "Model mid-stride in a short summer dress, hem lifted by movement to show the Nude legs ending flat at mid-thigh.",
     title: "No thigh chafe",
     text: "The legs end where thighs rub, so dresses work on hot days.",
   },
@@ -53,12 +56,16 @@ const BENTO = [
     className: "tile tile--half",
     ratio: 1,
     sizes: "(max-width: 600px) 100vw, (max-width: 960px) 50vw, 320px",
+    prompt: "Back view of a model in a tight white ribbed dress, bodysuit underneath: no seams, hooks or panty lines.",
     title: "Invisible under tight fits",
     text: "No side seams, hooks or panty lines to show through.",
   },
 ];
 
-/** "One layer instead of three". Tile photos: product metafield custom.lp_bento_images (list, in order). */
+/**
+ * "One layer instead of three". Tile photos: product metafield custom.lp_bento_images
+ * (list, in order). A tile without a photo shows its image prompt, as in the design.
+ */
 export function Bento({ images }: { images: LpImage[] }) {
   return (
     <section className="section" aria-labelledby="h-replace" style={{ paddingTop: 0 }}>
@@ -76,11 +83,17 @@ export function Bento({ images }: { images: LpImage[] }) {
             const image = images[index];
             return (
               <article className={tile.className} key={tile.title}>
-                {image ? (
-                  <div className="media">
+                <div className="media">
+                  {image ? (
                     <SlotImage image={image} ratio={tile.ratio} widths={[400, 640, 960, 1280]} sizes={tile.sizes} />
-                  </div>
-                ) : null}
+                  ) : (
+                    // Shown until the photo is uploaded to custom.lp_bento_images in Shopify.
+                    <div className="prompt">
+                      <b>Image prompt</b>
+                      <p>{tile.prompt}</p>
+                    </div>
+                  )}
+                </div>
                 <div className="tile-body">
                   <h3>{tile.title}</h3>
                   <p>{tile.text}</p>
