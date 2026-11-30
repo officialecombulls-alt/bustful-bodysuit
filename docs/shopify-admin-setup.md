@@ -60,7 +60,7 @@ Keep subjects centred. Big PNGs are fine; the Shopify CDN serves small versions.
 
 ## 4. Reviews (only real ones)
 
-**Settings → Metafields and metaobjects → Metaobjects → Add definition.** Name it "Review", with type `review`:
+**Settings → Metafields and metaobjects → Metaobjects → Add definition.** Name it "Reviews", with type `reviews` (already created):
 
 | Field | Key | Type | Required |
 |---|---|---|---|

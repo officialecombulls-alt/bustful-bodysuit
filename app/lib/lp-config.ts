@@ -38,6 +38,13 @@ export function redirectToLandingPage(request: Request) {
 export const SALE_END = Date.parse("2026-12-02T23:59:59-05:00");
 export const SALE_NAME = "Cyber Week";
 
+/**
+ * Metaobject type of the customer reviews (Settings → Metafields and metaobjects →
+ * Reviews, "Type: reviews"). Fields read: name, rating, review, photo, verified,
+ * and optional title and date. Entries must be Active, with Storefronts access on.
+ */
+export const REVIEW_METAOBJECT_TYPE = "reviews";
+
 /** "Order now and it arrives by …" = today + this many days (confirmed by the merchant). */
 export const DELIVERY_DAYS = 4;
 

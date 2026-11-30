@@ -21,12 +21,19 @@ import { type Review, Reviews, reviewSummary } from "~/components/lp/Reviews";
 import { BeforeAfter, Bento, Faq, FinalCta, ShadeFinder, SizeGuide } from "~/components/lp/Sections";
 import { type LpCartLine, useLpCheckout } from "~/components/lp/useLpCheckout";
 import { storefrontClientContext } from "~/lib/context";
-import { BRAND, BUNDLE_TIERS, DEFAULT_BUNDLE_QUANTITY, SALE_END, SALE_NAME } from "~/lib/lp-config";
+import {
+  BRAND,
+  BUNDLE_TIERS,
+  DEFAULT_BUNDLE_QUANTITY,
+  REVIEW_METAOBJECT_TYPE,
+  SALE_END,
+  SALE_NAME,
+} from "~/lib/lp-config";
 
 import type { Route } from "./+types/lp";
 
 const LP_PRODUCT_QUERY = gql(`
-  query LandingPageProduct($handle: String!) {
+  query LandingPageProduct($handle: String!, $reviewType: String!) {
     product(handle: $handle) {
       id
       handle
@@ -138,8 +145,8 @@ const LP_PRODUCT_QUERY = gql(`
         }
       }
     }
-    # Customer reviews: "Review" metaobject entries in Shopify admin (see parseReviews).
-    reviews: metaobjects(type: "review", first: 50) {
+    # Customer reviews: "Reviews" metaobject entries in Shopify admin (see parseReviews).
+    reviews: metaobjects(type: $reviewType, first: 50) {
       nodes {
         id
         updatedAt
@@ -242,7 +249,7 @@ export async function loader({ context, params }: Route.LoaderArgs) {
   if (!handle) throw new Response("Not Found", { status: 404 });
 
   const storefrontClient = context.get(storefrontClientContext);
-  const { data, errors } = await storefrontClient.graphql(LP_PRODUCT_QUERY, { variables: { handle } });
+  const { data, errors } = await storefrontClient.graphql(LP_PRODUCT_QUERY, { variables: { handle, reviewType: REVIEW_METAOBJECT_TYPE } });
   if (errors?.length) {
     console.error(`Landing page product query failed: ${errors.map((error) => error.message).join("\n")}`);
   }
