@@ -1,11 +1,11 @@
-import { useState } from "react";
 
 import { CountdownText, useDeliveryDate, useSaleActive } from "~/components/lp/Countdown";
 import { MobileMenu } from "~/components/lp/LpChrome";
 import { type BundleOffer, type LpImage, type Shade, formatMoney } from "~/components/lp/product";
 import { SlotImage } from "~/components/lp/Sections";
+import { SizeTable } from "~/components/lp/SizeTable";
 import { shopifyImageUrl } from "~/lib/image";
-import { BRAND, DELIVERY_DAYS, LP_PATH, SALE_NAME, SIZE_CHART } from "~/lib/lp-config";
+import { BRAND, DELIVERY_DAYS, LP_PATH, SALE_NAME } from "~/lib/lp-config";
 
 /* Home page sections, ported 1:1 from reference/home/source.html. Prices, shades,
    ratings and photos come from Shopify; empty photo slots show their image prompt. */
@@ -489,9 +489,6 @@ export function Looks({ images }: { images: LpImage[] }) {
 /* ---------- Find your size ---------- */
 
 export function FitSection() {
-  const [unit, setUnit] = useState<"cm" | "in">("cm");
-  const value = (cm: number) => (unit === "in" ? Math.round((cm / 2.54) * 2) / 2 : cm);
-  const range = ([low, high]: [number, number]) => `${value(low)}–${value(high)}`;
   return (
     <section className="section fit" id="size" aria-labelledby="h-size">
       <div className="wrap grid">
@@ -501,44 +498,15 @@ export function FitSection() {
           </h2>
           <p className="lede">Measure your bust, natural waist and the widest part of your hips.</p>
           <p className="muted">
-            If your waist and hip fall in different sizes, choose the size that matches the larger measurement.
+            If your waist and hip fall in different sizes, choose the size that matches the larger measurement. The
+            last column shows which size to order.
           </p>
           <a className="text-link" href={`${LP_PATH}#buy`} style={{ justifySelf: "start" }}>
             Shop your size
           </a>
         </div>
         <div className="fit-table">
-          <div className="unit-toggle" role="radiogroup" aria-label="Units">
-            {(["cm", "in"] as const).map((option) => (
-              <label key={option}>
-                <input type="radio" name="unit" value={option} checked={unit === option} onChange={() => setUnit(option)} />
-                <span>{option === "cm" ? "cm" : "inches"}</span>
-              </label>
-            ))}
-          </div>
-          <div className="table-box">
-            <table>
-              <caption className="sr-only">Body measurements for each size</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Size</th>
-                  <th scope="col">Bust</th>
-                  <th scope="col">Waist</th>
-                  <th scope="col">Hip</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SIZE_CHART.map((row) => (
-                  <tr key={row.size}>
-                    <th scope="row">{row.size}</th>
-                    <td>{range(row.bust)}</td>
-                    <td>{range(row.waist)}</td>
-                    <td>{range(row.hip)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SizeTable />
         </div>
       </div>
     </section>

@@ -1,8 +1,9 @@
 import { useState } from "react";
 
 import { shopifyImageUrl } from "~/lib/image";
-import { BRAND, SIZE_CHART } from "~/lib/lp-config";
+import { BRAND, orderSizes } from "~/lib/lp-config";
 
+import { SizeTable } from "./SizeTable";
 import { CountdownText, useDeliveryDate, useSaleActive } from "./Countdown";
 import { type BundleOffer, type LpImage, type Shade, formatMoney } from "./product";
 
@@ -251,9 +252,6 @@ export function ShadeFinder({
 
 /** "Find your size": supplier chart (cm / inches) and the care label. */
 export function SizeGuide() {
-  const [unit, setUnit] = useState<"cm" | "in">("cm");
-  const format = (value: number) => (unit === "in" ? Math.round((value / 2.54) * 2) / 2 : value);
-  const range = ([low, high]: [number, number]) => `${format(low)}–${format(high)}`;
   return (
     <section className="section" id="size" aria-labelledby="h-size">
       <div className="wrap grid">
@@ -266,37 +264,7 @@ export function SizeGuide() {
           </p>
         </div>
         <div className="fit-table">
-          <div className="unit-toggle" role="radiogroup" aria-label="Units">
-            {(["cm", "in"] as const).map((value) => (
-              <label key={value}>
-                <input type="radio" name="unit" value={value} checked={unit === value} onChange={() => setUnit(value)} />
-                <span>{value === "cm" ? "cm" : "inches"}</span>
-              </label>
-            ))}
-          </div>
-          <div className="table-box">
-            <table>
-              <caption className="sr-only">Body measurements for each size</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Size</th>
-                  <th scope="col">Bust</th>
-                  <th scope="col">Waist</th>
-                  <th scope="col">Hip</th>
-                </tr>
-              </thead>
-              <tbody>
-                {SIZE_CHART.map((row) => (
-                  <tr key={row.size}>
-                    <th scope="row">{row.size}</th>
-                    <td>{range(row.bust)}</td>
-                    <td>{range(row.waist)}</td>
-                    <td>{range(row.hip)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SizeTable />
           <p className="tip">
             <strong>Between two sizes?</strong> If your waist and hip fall in different sizes, choose the size that
             matches the larger measurement.
@@ -316,7 +284,7 @@ export function SizeGuide() {
               </div>
               <div>
                 <dt>Sizes</dt>
-                <dd>{SIZE_CHART.map((row) => row.size).join(", ")}</dd>
+                <dd>{orderSizes().map((group) => group.size).join(", ")}</dd>
               </div>
               <div>
                 <dt>Care</dt>
@@ -358,7 +326,9 @@ function bundleSentence(offers: BundleOffer[]) {
 
 export function Faq({ offers }: { offers: BundleOffer[] }) {
   const deliveryDate = useDeliveryDate();
-  const [small, medium, large] = SIZE_CHART;
+  const sizeLine = orderSizes()
+    .map((group) => `${group.size} fits a ${group.waist[0]}–${group.waist[1]} in waist`)
+    .join(", ");
   const items: Array<[string, string]> = [
     [
       "How strong is the compression?",
@@ -370,7 +340,7 @@ export function Faq({ offers }: { offers: BundleOffer[] }) {
     ],
     [
       "Which size should I order?",
-      `Use the size guide above: ${small.size} fits a ${small.waist[0]}–${small.waist[1]} cm waist, ${medium.size} ${medium.waist[0]}–${medium.waist[1]} cm and ${large.size} ${large.waist[0]}–${large.waist[1]} cm. If your waist and hips fall in different sizes, choose the size for your larger measurement.`,
+      `Use the size guide above: ${sizeLine}. If your waist and hips fall in different sizes, choose the size for your larger measurement. For extra comfort in everyday wear, go one size up.`,
     ],
     [
       "Will it show under tight or white clothes?",

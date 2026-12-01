@@ -109,9 +109,55 @@ export const SHADE_STYLES: Record<string, ShadeStyle> = {
 
 export const DEFAULT_SHADE_STYLE: ShadeStyle = { hex: "#D9C7C2", stage: "#F1E2DF", description: "" };
 
-/** Body measurements in centimetres, from the supplier chart. Sizes must match the product's size option. */
-export const SIZE_CHART: Array<{ size: string; bust: [number, number]; waist: [number, number]; hip: [number, number] }> = [
-  { size: "M/L", bust: [89, 100], waist: [71, 80], hip: [89, 102] },
-  { size: "XL/XXL", bust: [101, 112], waist: [81, 90], hip: [103, 114] },
-  { size: "3XL/4XL", bust: [113, 122], waist: [91, 102], hip: [115, 127] },
+/**
+ * Body measurements in inches and weight in lbs, from the supplier chart
+ * ("Choose The Right Size"). These are body measurements, not garment sizes.
+ * `orderAs` is the product's Shopify size option that covers the row (it must
+ * match the size option exactly); null when no variant exists for it yet.
+ */
+export type SizeRow = {
+  size: string;
+  us: string;
+  bust: [number, number];
+  waist: [number, number];
+  hip: [number, number];
+  weight: [number, number];
+  orderAs: string | null;
+};
+
+export const SIZE_CHART: SizeRow[] = [
+  { size: "XS", us: "0", bust: [32, 34], waist: [25, 27], hip: [35, 37], weight: [105, 121], orderAs: null },
+  { size: "S", us: "2–4", bust: [35, 37], waist: [28, 30], hip: [38, 40], weight: [122, 143], orderAs: null },
+  { size: "M", us: "6–8", bust: [38, 40], waist: [31, 33], hip: [41, 43], weight: [144, 170], orderAs: "M/L" },
+  { size: "L", us: "10–12", bust: [41, 43], waist: [34, 36], hip: [44, 46], weight: [171, 199], orderAs: "M/L" },
+  { size: "XL", us: "14–16", bust: [44, 46], waist: [37, 39], hip: [47, 49], weight: [194, 242], orderAs: "XL/XXL" },
+  { size: "2XL", us: "18–20", bust: [47, 49], waist: [40, 42], hip: [50, 52], weight: [243, 286], orderAs: "XL/XXL" },
+  { size: "3XL", us: "22–24", bust: [50, 52], waist: [43, 45], hip: [53, 55], weight: [287, 330], orderAs: "3XL/4XL" },
 ];
+
+/** Fitting advice printed under the chart. */
+export const SIZE_ADVICE = [
+  "This size chart shows your body measurements, not the shapewear dimensions.",
+  "If you prefer extra comfort for everyday wear, we recommend selecting one size up.",
+];
+
+/** The sizes you can order, each with the combined measurement ranges of its chart rows. */
+export function orderSizes() {
+  const groups = new Map<string, { size: string; waist: [number, number]; hip: [number, number]; chartSizes: string[] }>();
+  for (const row of SIZE_CHART) {
+    if (!row.orderAs) continue;
+    const group = groups.get(row.orderAs);
+    if (!group) {
+      groups.set(row.orderAs, { size: row.orderAs, waist: [...row.waist], hip: [...row.hip], chartSizes: [row.size] });
+    } else {
+      group.waist = [Math.min(group.waist[0], row.waist[0]), Math.max(group.waist[1], row.waist[1])];
+      group.hip = [Math.min(group.hip[0], row.hip[0]), Math.max(group.hip[1], row.hip[1])];
+      group.chartSizes.push(row.size);
+    }
+  }
+  return [...groups.values()];
+}
+
+/** Inches → whole centimetres; lbs → whole kilograms. */
+export const toCm = (inches: number) => Math.round(inches * 2.54);
+export const toKg = (lbs: number) => Math.round(lbs * 0.4536);

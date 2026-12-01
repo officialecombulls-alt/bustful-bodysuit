@@ -1,4 +1,4 @@
-import { BRAND, DELIVERY_DAYS, SALE_NAME, SIZE_CHART } from "~/lib/lp-config";
+import { BRAND, DELIVERY_DAYS, SALE_NAME, orderSizes } from "~/lib/lp-config";
 
 import { CountdownText, useDeliveryDate, useSaleActive } from "./Countdown";
 import { type BundleOffer, type ProductModel, findVariant, formatMoney } from "./product";
@@ -303,14 +303,16 @@ export function BuyBox(props: BuyBoxProps) {
           </summary>
           <div className="info-body">
             <ul>
-              {SIZE_CHART.map((row) => (
-                <li key={row.size}>
-                  {row.size}: waist {row.waist[0]}–{row.waist[1]} cm, hip {row.hip[0]}–{row.hip[1]} cm
+              {orderSizes().map((group) => (
+                <li key={group.size}>
+                  {group.size} (chart sizes {group.chartSizes.join(" and ")}): waist {group.waist[0]}–{group.waist[1]} in, hip{" "}
+                  {group.hip[0]}–{group.hip[1]} in
                 </li>
               ))}
             </ul>
             <p>
-              Between two sizes? Choose the size for your larger measurement. <a href="#size">See the full size guide</a>.
+              Between two sizes? Choose the size for your larger measurement, or one size up for extra comfort.{" "}
+              <a href="#size">See the full size guide</a>.
             </p>
           </div>
         </details>
