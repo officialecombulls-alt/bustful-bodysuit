@@ -548,20 +548,22 @@ export function ReviewsSummary({ rating, reviews }: { rating: Rating; reviews: R
               {picks.map((review) => (
                 <li key={review.id} className={review.photo ? "ugc-review ugc-review--photo" : "ugc-review"}>
                   {review.photo ? (
-                    <SlotImage
-                      image={{ ...review.photo, altText: review.photo.altText || `Photo from ${review.name}` }}
-                      ratio={1}
-                      widths={[240, 360, 480]}
-                      sizes="(max-width: 600px) 68vw, 200px"
-                      className="slot-img"
-                    />
+                    <span className="ugc-photo">
+                      <SlotImage
+                        image={{ ...review.photo, altText: review.photo.altText || `Photo from ${review.name}` }}
+                        ratio={4 / 3}
+                        widths={[240, 360, 480]}
+                        sizes="(max-width: 600px) 68vw, 240px"
+                        className="slot-img"
+                      />
+                    </span>
                   ) : null}
                   <span className="ugc-body">
                     <span className="ugc-stars" role="img" aria-label={`${review.rating.toFixed(1)} out of 5 stars`}>
                       <Stars value={review.rating} />
                     </span>
                     {review.title ? <strong className="ugc-title">{review.title}</strong> : null}
-                    {review.photo ? null : <q className="ugc-text">{review.body}</q>}
+                    <q className="ugc-text">{review.body}</q>
                     <span className="ugc-name">
                       {review.name}
                       {review.verified ? <span className="ugc-verified">Verified</span> : null}
