@@ -8,8 +8,10 @@ export const BRAND = {
   name: "Bustful",
   email: "support@bustful.co",
   hours: "Monday to Friday, 9 AM to 5 PM EST",
-  /** Main Bustful site (the "Home" link in the header and footer). */
-  homeUrl: "https://bustful.co/",
+  /** Short line under the logo in the home page footer. */
+  tagline: "Seamless shapewear with the bra built in.",
+  /** The home page of this storefront (bustful.co). "Home" links and logos go here. */
+  homeUrl: "/",
   /** "Track my order" link. Points to the contact page until there is a real tracking page. */
   trackOrderUrl: "/contact",
   logo: { src: "/brand/bustful-logo.png", width: 228, height: 64 },
@@ -18,8 +20,14 @@ export const BRAND = {
 /** Product whose landing page replaces the homepage and its product page. */
 export const LP_PRODUCT_HANDLE = "sculpt-bodysuit";
 
-/** While true, the homepage (/) redirects to the landing page. */
-export const HOME_IS_LANDING_PAGE: boolean = true;
+/**
+ * While true, the homepage (/) redirects to the landing page. False now that the
+ * store has its own home page (app/routes/home.tsx).
+ */
+export const HOME_IS_LANDING_PAGE: boolean = false;
+
+/** The landing page path, e.g. "/lp/sculpt-bodysuit". */
+export const LP_PATH = `/lp/${LP_PRODUCT_HANDLE}`;
 
 /** Temporary (302) redirect to the landing page, keeping ad parameters (utm_*, fbclid, gclid). */
 export function redirectToLandingPage(request: Request) {

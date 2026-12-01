@@ -29,7 +29,16 @@ export function Header({ home = "" }: { home?: string }) {
   return (
     <header className="header">
       <div className="wrap">
-        <MobileMenu home={home} />
+        <MobileMenu
+          links={[
+            { href: BRAND.homeUrl, label: "Home" },
+            { href: `${home}#buy`, label: "Shop now" },
+            { href: `${home}#size`, label: "Size guide" },
+            { href: `${home}#reviews`, label: "Reviews" },
+            { href: BRAND.trackOrderUrl, label: "Track my order" },
+            { href: "/contact", label: "Contact us" },
+          ]}
+        />
         <nav className="nav" aria-label="Main">
           <a href={BRAND.homeUrl}>Home</a>
           <a href={`${home}#buy`}>Shop now</a>
@@ -48,7 +57,9 @@ export function Header({ home = "" }: { home?: string }) {
  * <dialog>, so focus is trapped and Escape closes it). Tapping the dimmed backdrop
  * or any link closes it too.
  */
-function MobileMenu({ home }: { home: string }) {
+export type MenuLink = { href: string; label: string };
+
+export function MobileMenu({ links }: { links: MenuLink[] }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -78,14 +89,6 @@ function MobileMenu({ home }: { home: string }) {
     };
   }, [open]);
 
-  const links = [
-    { href: BRAND.homeUrl, label: "Home" },
-    { href: `${home}#buy`, label: "Shop now" },
-    { href: `${home}#size`, label: "Size guide" },
-    { href: `${home}#reviews`, label: "Reviews" },
-    { href: BRAND.trackOrderUrl, label: "Track my order" },
-    { href: "/contact", label: "Contact us" },
-  ];
   const small = [
     { href: "/policies/shipping-policy", label: "Shipping" },
     { href: "/policies/refund-policy", label: "Refunds & returns" },

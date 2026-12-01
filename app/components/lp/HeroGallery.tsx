@@ -20,10 +20,13 @@ export function HeroGallery({
   images,
   shade,
   title,
+  showShadeFirst = false,
 }: {
   images: LpImage[];
   shade: Shade | undefined;
   title: string;
+  /** Open on the shade's photo instead of the first photo (a shade linked from the home page). */
+  showShadeFirst?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
@@ -40,12 +43,14 @@ export function HeroGallery({
   // The page opens on the first gallery photo; only a shade the customer picks
   // afterwards jumps to that shade's photo.
   const shadeImageUrl = shade?.image?.url;
-  const lastShadeUrl = useRef(shadeImageUrl);
+  const lastShadeUrl = useRef(showShadeFirst ? undefined : shadeImageUrl);
   useEffect(() => {
     if (!shadeImageUrl || shadeImageUrl === lastShadeUrl.current) return;
+    // The first jump (a linked shade on load) is instant; later ones slide.
+    const smooth = lastShadeUrl.current !== undefined;
     lastShadeUrl.current = shadeImageUrl;
     const index = images.findIndex((image) => sameImage(image.url, shadeImageUrl));
-    if (index >= 0) goTo(index);
+    if (index >= 0) goTo(index, smooth);
   }, [shadeImageUrl, images, goTo]);
 
   // Keep the active thumbnail in view in the scrolling thumbnail row.

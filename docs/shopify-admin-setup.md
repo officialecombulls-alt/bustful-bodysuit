@@ -40,6 +40,10 @@ Things that update by themselves once you save them in Shopify: product photos, 
 | LP Before image | `custom.lp_before_image` | File → **One file** | **On** |
 | LP After image | `custom.lp_after_image` | File → **One file** | **On** |
 | LP Compression image | `custom.lp_compression_image` | File → **One file** | **On** |
+| Home hero image | `custom.home_hero_image` | File → **One file** | **On** |
+| Home benefit images | `custom.home_benefit_images` | File → **List of files** | **On** |
+| Home look images | `custom.home_look_images` | File → **List of files** | **On** |
+| Home closing image | `custom.home_closing_image` | File → **One file** | **On** |
 
 Shopify fills in the key from the name, so edit it to match the table exactly.
 
@@ -55,6 +59,15 @@ Then open the product, scroll down to **Metafields**, and upload the photos.
 **LP Before image / LP After image:** the same person, dress, pose, camera position and light, without and then with the bodysuit. At least 1600 × 1200, with the subject centred, because phones crop the sides to a square. The "Same dress. Same light." section stays hidden until both photos are uploaded.
 
 **LP Compression image:** a cut-out product shot of the bodysuit (no model, no text) on a plain light background, portrait, at least 900 × 1100, subject centred with room on both sides for the four callout labels. Until it's uploaded, the "Compression, crafted for you" section shows the image prompt in a dashed box.
+
+**Home page photos** (all on the Sculpt Bodysuit product, like the ones above):
+
+- **Home hero image:** the big portrait at the top of bustful.co. 4:5 portrait, at least 1200 × 1500. Keep the bottom-left corner calm, because the product card sits there.
+- **Home benefit images:** three square photos (at least 900 × 900), in this order: 1. the built-in cups and straps, 2. side profile of waist and hip, 3. the legs ending flat at mid-thigh.
+- **Home look images:** four 3:4 portraits (at least 900 × 1200), in this order: 1. bodycon dress, 2. jeans and a tucked tee, 3. slip dress, 4. workwear.
+- **Home closing image:** three folded bodysuits (Cocoa, Black, Nude) side by side, landscape, at least 1200 × 900.
+
+The "Shop by shade" cards use each shade's **variant image**, and the three customer photos in "What customers say" are the photos attached to your Reviews entries, so neither needs a metafield.
 
 Keep subjects centred. Big PNGs are fine; the Shopify CDN serves small versions.
 
@@ -88,10 +101,16 @@ Keep subjects centred. Big PNGs are fine; the Shopify CDN serves small versions.
 - **Settings → Payments:** an active payment provider.
 - **Settings → Policies:** save text for **Refund**, **Shipping**, **Privacy** and **Terms of service**. Footer links to an unsaved policy show "Page not found".
 
-## 7. Domains
+## 7. Domains (bustful.co)
 
-- **Page domain:** Sales channels → Hydrogen → your storefront → Storefront settings → **Domains**. Assign the page's domain to **Production**. Tell me which domain the page should live on.
-- **Checkout domain:** to check out on `checkout.<your domain>` instead of `*.myshopify.com`, make that the **Online Store's primary domain**.
+The Hydrogen storefront serves the whole site: the home page at `bustful.co/` and the bodysuit page at `bustful.co/lp/sculpt-bodysuit`. Checkout stays on Shopify, so it needs its own subdomain.
+
+1. **Add a checkout subdomain.** At your domain provider, add a **CNAME** record: name `checkout`, value `shops.myshopify.com`. Then in **Settings → Domains → Connect existing domain**, enter `checkout.bustful.co`.
+2. **Make it the Online Store's primary domain.** In **Settings → Domains**, open `checkout.bustful.co` and choose **Set as primary**. Checkout then runs on `checkout.bustful.co`.
+3. **Give bustful.co to Hydrogen.** Go to **Sales channels → Hydrogen → (your storefront) → Storefront settings → Domains**. Add `bustful.co` and `www.bustful.co` and assign both to **Production**. Shopify shows any DNS records it needs; add those at your domain provider too.
+4. **Wait, then check.** DNS can take up to an hour. `https://bustful.co` should then show the new home page, and **Shop the bodysuit** should open the product page.
+
+**Before you switch,** remember that the theme stops being served on bustful.co after step 3. The old `bustful.co/products/sculpt-bodysuit` address redirects to the new product page. Other theme pages (collections, other products, blog, `/pages/...`) will show "Page not found", so tell me if any of those still need to work.
 
 ## 8. When the sale ends (Wed Dec 2, 11:59 pm EST)
 

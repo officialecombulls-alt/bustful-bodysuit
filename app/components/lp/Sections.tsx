@@ -7,7 +7,22 @@ import { CountdownText, useDeliveryDate, useSaleActive } from "./Countdown";
 import { type BundleOffer, type LpImage, type Shade, formatMoney } from "./product";
 
 /** A Shopify image cropped from the center to the slot's ratio, with a CDN srcset. */
-function SlotImage({ image, ratio, widths, sizes }: { image: LpImage; ratio: number; widths: number[]; sizes: string }) {
+export function SlotImage({
+  image,
+  ratio,
+  widths,
+  sizes,
+  className,
+  eager = false,
+}: {
+  image: LpImage;
+  ratio: number;
+  widths: number[];
+  sizes: string;
+  className?: string;
+  /** Above-the-fold images load at once with high priority. */
+  eager?: boolean;
+}) {
   const usable = image.width ? widths.filter((width) => width <= image.width!) : widths;
   const list = usable.length ? usable : widths.slice(0, 1);
   const url = (width: number) =>
@@ -21,7 +36,9 @@ function SlotImage({ image, ratio, widths, sizes }: { image: LpImage; ratio: num
       width={fallback}
       height={Math.round(fallback / ratio)}
       alt={image.altText ?? ""}
-      loading="lazy"
+      className={className}
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : undefined}
       decoding="async"
     />
   );
