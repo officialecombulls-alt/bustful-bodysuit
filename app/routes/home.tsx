@@ -231,7 +231,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const best = offers[offers.length - 1];
   const single = offers[0];
   const rating = reviewSummary(reviews);
-  const reviewPhotos = reviews.flatMap((review) => (review.photo ? [review.photo] : [])).slice(0, 3);
 
   return (
     <SaleContext.Provider value={saleActive}>
@@ -254,7 +253,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           <Benefits images={metafieldImages(product.homeBenefitImages)} />
           <Looks images={metafieldImages(product.homeLookImages)} />
           <FitSection />
-          <ReviewsSummary rating={rating} photos={reviewPhotos} />
+          <ReviewsSummary rating={rating} reviews={reviews} />
           <HomeFaq />
           <Closing best={best} image={metafieldImage(product.homeClosingImage?.reference)} />
         </main>

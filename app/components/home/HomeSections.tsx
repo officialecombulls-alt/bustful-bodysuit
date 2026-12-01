@@ -2,6 +2,7 @@
 import { CountdownText, useDeliveryDate, useSaleActive } from "~/components/lp/Countdown";
 import { MobileMenu } from "~/components/lp/LpChrome";
 import { type BundleOffer, type LpImage, type Shade, formatMoney } from "~/components/lp/product";
+import type { Review } from "~/components/lp/Reviews";
 import { SlotImage } from "~/components/lp/Sections";
 import { SizeTable } from "~/components/lp/SizeTable";
 import { shopifyImageUrl } from "~/lib/image";
@@ -515,18 +516,14 @@ export function FitSection() {
 
 /* ---------- Reviews summary ---------- */
 
-const UGC_PROMPTS = [
-  "Customer mirror selfie in the Cocoa bodysuit, phone in hand, bedroom mirror, natural light.",
-  "Customer photo wearing a fitted dress over the Black bodysuit, full-length mirror.",
-  "Customer unboxing shot: folded Nude bodysuit in its packaging on a bed.",
-];
-
 /**
- * Rating summary from the real "reviews" metaobjects, with up to three customer
- * photos attached to those reviews. Hidden while there are no reviews.
+ * Rating summary and three review tiles, from the same "reviews" metaobjects as
+ * the landing page. Reviews with a photo come first; the full list is on the
+ * landing page. Hidden while there are no reviews.
  */
-export function ReviewsSummary({ rating, photos }: { rating: Rating; photos: LpImage[] }) {
+export function ReviewsSummary({ rating, reviews }: { rating: Rating; reviews: Review[] }) {
   if (!rating) return null;
+  const picks = [...reviews.filter((review) => review.photo), ...reviews.filter((review) => !review.photo)].slice(0, 3);
   return (
     <section className="section" id="reviews" aria-labelledby="h-reviews">
       <div className="wrap grid">
@@ -547,23 +544,32 @@ export function ReviewsSummary({ rating, photos }: { rating: Rating; photos: LpI
             </a>
           </div>
           <div className="rating-side">
-            <div className="ugc">
-              {UGC_PROMPTS.map((prompt, index) => (
-                <div key={prompt}>
-                  {photos[index] ? (
+            <ul className="ugc" aria-label="Customer reviews">
+              {picks.map((review) => (
+                <li key={review.id} className={review.photo ? "ugc-review ugc-review--photo" : "ugc-review"}>
+                  {review.photo ? (
                     <SlotImage
-                      image={photos[index]}
+                      image={{ ...review.photo, altText: review.photo.altText || `Photo from ${review.name}` }}
                       ratio={1}
                       widths={[240, 360, 480]}
                       sizes="(max-width: 600px) 68vw, 200px"
                       className="slot-img"
                     />
-                  ) : (
-                    <PromptBox text={prompt} />
-                  )}
-                </div>
+                  ) : null}
+                  <span className="ugc-body">
+                    <span className="ugc-stars" role="img" aria-label={`${review.rating.toFixed(1)} out of 5 stars`}>
+                      <Stars value={review.rating} />
+                    </span>
+                    {review.title ? <strong className="ugc-title">{review.title}</strong> : null}
+                    {review.photo ? null : <q className="ugc-text">{review.body}</q>}
+                    <span className="ugc-name">
+                      {review.name}
+                      {review.verified ? <span className="ugc-verified">Verified</span> : null}
+                    </span>
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </div>
