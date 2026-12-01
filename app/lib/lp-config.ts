@@ -161,3 +161,57 @@ export function orderSizes() {
 /** Inches → whole centimetres; lbs → whole kilograms. */
 export const toCm = (inches: number) => Math.round(inches * 2.54);
 export const toKg = (lbs: number) => Math.round(lbs * 0.4536);
+
+/**
+ * Home page photos already on the Shopify CDN, in page order. Each slot uses the
+ * matching custom.home_* product metafield when it is set, otherwise these.
+ */
+const CDN = "https://cdn.shopify.com/s/files/1/0967/0993/5399/files";
+export const HOME_DEFAULT_IMAGES = {
+  hero: {
+    url: `${CDN}/1._Three_Women_in_Seamless_Shapewear.webp?v=1796131419`,
+    altText: "Three women in the Sculpt Bodysuit in Cocoa, Nude and Black",
+    width: 1200,
+    height: 1311,
+  },
+  benefits: [
+    {
+      url: `${CDN}/2._Chocolate_Ribbed_Activewear_Close-Up.webp?v=1796131419`,
+      altText: "Close-up of the built-in cups and wide straps in Cocoa",
+      width: 1254,
+      height: 1254,
+    },
+    {
+      url: `${CDN}/3._Curvy_Chocolate_Brown_Shapewear_Portrait.webp?v=1796131418`,
+      altText: "Side view of the Cocoa bodysuit smoothing waist and hips",
+      width: 1254,
+      height: 1254,
+    },
+    {
+      url: `${CDN}/4._Elegant_Black_Midi_Dress_Portrait.webp?v=1796131418`,
+      altText: "Woman in a fitted black midi dress",
+      width: 1086,
+      height: 1448,
+    },
+  ],
+  looks: [
+    {
+      url: `${CDN}/5._Neutral_Linen_Layers_and_Brown_Shorts.webp?v=1796131419`,
+      altText: "Linen dress lifted to show the Cocoa bodysuit legs",
+      width: 1254,
+      height: 1254,
+    },
+    {
+      url: `${CDN}/03_model_side_square.webp?v=1796033931`,
+      altText: "Side view of a model in the Cocoa bodysuit",
+      width: 1403,
+      height: 1403,
+    },
+    {
+      url: `${CDN}/04_model_front_closeup_square.webp?v=1796033931`,
+      altText: "Front view of a model in the Cocoa bodysuit",
+      width: 1403,
+      height: 1403,
+    },
+  ],
+} as const;

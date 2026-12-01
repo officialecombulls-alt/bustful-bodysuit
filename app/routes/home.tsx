@@ -19,12 +19,13 @@ import {
   ShopByShade,
 } from "~/components/home/HomeSections";
 import { SaleContext } from "~/components/lp/Countdown";
-import { type LpVariant, buildProductModel, bundleOffers, formatMoney } from "~/components/lp/product";
+import { type LpImage, type LpVariant, buildProductModel, bundleOffers, formatMoney } from "~/components/lp/product";
 import { reviewSummary } from "~/components/lp/Reviews";
 import { storefrontClientContext } from "~/lib/context";
 import {
   BRAND,
   BUNDLE_TIERS,
+  HOME_DEFAULT_IMAGES,
   HOME_IS_LANDING_PAGE,
   LP_PRODUCT_HANDLE,
   REVIEW_METAOBJECT_TYPE,
@@ -186,6 +187,12 @@ const HOME_QUERY = gql(`
   }
 `);
 
+/** Uploaded metafield photos win slot by slot; empty slots fall back to the defaults. */
+function withDefaults(uploaded: LpImage[], defaults: readonly LpImage[]): LpImage[] {
+  const length = Math.max(uploaded.length, defaults.length);
+  return Array.from({ length }, (_, index) => uploaded[index] ?? defaults[index]).filter(Boolean);
+}
+
 export const handle = { storeChrome: false };
 
 export function meta() {
@@ -243,15 +250,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <main id="main">
           <HomeHero
             rating={rating}
-            image={metafieldImage(product.homeHeroImage?.reference)}
+            image={metafieldImage(product.homeHeroImage?.reference) ?? HOME_DEFAULT_IMAGES.hero}
             cardImage={model.shades[0]?.image ?? product.images.nodes[0] ?? null}
             best={best}
           />
           <Promises />
           <ShopByShade shades={model.shades} price={single ? formatMoney(single.each, single.currencyCode) : null} />
           <BundleBand offers={offers} />
-          <Benefits images={metafieldImages(product.homeBenefitImages)} />
-          <Looks images={metafieldImages(product.homeLookImages)} />
+          <Benefits images={withDefaults(metafieldImages(product.homeBenefitImages), HOME_DEFAULT_IMAGES.benefits)} />
+          <Looks images={withDefaults(metafieldImages(product.homeLookImages), HOME_DEFAULT_IMAGES.looks)} />
           <FitSection />
           <ReviewsSummary rating={rating} reviews={reviews} />
           <HomeFaq />
