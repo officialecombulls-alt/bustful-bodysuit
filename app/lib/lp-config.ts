@@ -143,6 +143,9 @@ export const SIZE_CHART: SizeRow[] = [
   { size: "3XL", us: "22–24", bust: [50, 52], waist: [43, 45], hip: [53, 55], weight: [287, 330], orderAs: "3XL/4XL" },
 ];
 
+/** Checkout line note showing the chart size picked when the variant covers two ("Size: XL" on "XL/XXL"). */
+export const SIZE_ATTRIBUTE = "Size";
+
 /** Fitting advice printed under the chart. */
 export const SIZE_ADVICE = [
   "This size chart shows your body measurements, not the shapewear dimensions.",

@@ -31,6 +31,8 @@ import {
   REVIEW_METAOBJECT_TYPE,
   SALE_END,
   SALE_NAME,
+  SIZE_ATTRIBUTE,
+  SIZE_CHART,
 } from "~/lib/lp-config";
 
 import type { Route } from "./+types/lp";
@@ -234,10 +236,16 @@ function parseLines(raw: FormDataEntryValue | null): LpCartLine[] | null {
   if (!Array.isArray(parsed) || parsed.length === 0 || parsed.length > 10) return null;
   const lines: LpCartLine[] = [];
   for (const line of parsed as Array<Record<string, unknown>>) {
-    const { merchandiseId, quantity } = line ?? {};
+    const { merchandiseId, quantity, attributes } = line ?? {};
     if (typeof merchandiseId !== "string" || !VARIANT_GID.test(merchandiseId)) return null;
     if (typeof quantity !== "number" || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) return null;
-    lines.push({ merchandiseId, quantity, attributes: [] });
+    // Only the shopper's chart size ("Size: XL") is passed through, so checkout
+    // shows the size they picked next to a combined variant size like "XL/XXL".
+    const size = Array.isArray(attributes)
+      ? (attributes as Array<Record<string, unknown>>).find((attribute) => attribute?.key === SIZE_ATTRIBUTE)?.value
+      : undefined;
+    const knownSize = SIZE_CHART.some((row) => row.size === size);
+    lines.push({ merchandiseId, quantity, attributes: knownSize ? [{ key: SIZE_ATTRIBUTE, value: size as string }] : [] });
   }
   return lines;
 }
@@ -322,18 +330,30 @@ export default function LandingPage({ loaderData }: Route.ComponentProps) {
         return;
       }
     }
-    const counts = new Map<string, number>();
+    // One line per variant and picked size, so "XL" and "2XL" (both shipped as
+    // "XL/XXL") each show the size the shopper chose in checkout.
+    const lines = new Map<string, LpCartLine>();
     for (const [index, pick] of chosen.entries()) {
-      const variant = model.variants.length === 1 ? model.variants[0] : findVariant(model, pick.shade, variantSizeFor(choices, pick.size));
+      const variantSize = variantSizeFor(choices, pick.size);
+      const variant = model.variants.length === 1 ? model.variants[0] : findVariant(model, pick.shade, variantSize);
       if (!variant || !variant.availableForSale) {
         setInvalidPick(index);
         setFormError(`Bodysuit ${index + 1} is sold out in that shade and size. Please choose another.`);
         return;
       }
-      counts.set(variant.id, (counts.get(variant.id) ?? 0) + 1);
+      const showSize = pick.size && variantSize && pick.size !== variantSize;
+      const key = `${variant.id}|${showSize ? pick.size : ""}`;
+      const line = lines.get(key);
+      if (line) line.quantity += 1;
+      else
+        lines.set(key, {
+          merchandiseId: variant.id,
+          quantity: 1,
+          attributes: showSize ? [{ key: SIZE_ATTRIBUTE, value: pick.size }] : [],
+        });
     }
     clearError();
-    checkout([...counts].map(([merchandiseId, count]) => ({ merchandiseId, quantity: count, attributes: [] })));
+    checkout([...lines.values()]);
   };
 
   const shadeModel = model.shades.find((option) => option.name === shade);
