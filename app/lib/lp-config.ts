@@ -136,11 +136,11 @@ export type SizeRow = {
 export const SIZE_CHART: SizeRow[] = [
   { size: "XS", us: "0", bust: [32, 34], waist: [25, 27], hip: [35, 37], weight: [105, 121], orderAs: "XS" },
   { size: "S", us: "2–4", bust: [35, 37], waist: [28, 30], hip: [38, 40], weight: [122, 143], orderAs: "S" },
-  { size: "M", us: "6–8", bust: [38, 40], waist: [31, 33], hip: [41, 43], weight: [144, 170], orderAs: "M/L" },
-  { size: "L", us: "10–12", bust: [41, 43], waist: [34, 36], hip: [44, 46], weight: [171, 199], orderAs: "M/L" },
-  { size: "XL", us: "14–16", bust: [44, 46], waist: [37, 39], hip: [47, 49], weight: [194, 242], orderAs: "XL/XXL" },
-  { size: "2XL", us: "18–20", bust: [47, 49], waist: [40, 42], hip: [50, 52], weight: [243, 286], orderAs: "XL/XXL" },
-  { size: "3XL", us: "22–24", bust: [50, 52], waist: [43, 45], hip: [53, 55], weight: [287, 330], orderAs: "3XL/4XL" },
+  { size: "M", us: "6–8", bust: [38, 40], waist: [31, 33], hip: [41, 43], weight: [144, 170], orderAs: "M" },
+  { size: "L", us: "10–12", bust: [41, 43], waist: [34, 36], hip: [44, 46], weight: [171, 199], orderAs: "L" },
+  { size: "XL", us: "14–16", bust: [44, 46], waist: [37, 39], hip: [47, 49], weight: [194, 242], orderAs: "XL" },
+  { size: "2XL", us: "18–20", bust: [47, 49], waist: [40, 42], hip: [50, 52], weight: [243, 286], orderAs: "2XL" },
+  { size: "3XL", us: "22–24", bust: [50, 52], waist: [43, 45], hip: [53, 55], weight: [287, 330], orderAs: "3XL" },
 ];
 
 /** Checkout line note showing the chart size picked when the variant covers two ("Size: XL" on "XL/XXL"). */
