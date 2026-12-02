@@ -350,7 +350,10 @@ export function BundleBand({ offers }: { offers: BundleOffer[] }) {
             return (
               <div className={`tier${best ? " tier--best" : ""}`} key={offer.quantity}>
                 {offer.tag ? <span className={`tier-tag${best ? "" : " tier-tag--ghost"}`}>{offer.tag}</span> : null}
-                <span className="tier-qty">{offer.name}</span>
+                <span className="tier-qty">
+                  {offer.name}
+                  {offer.savePercent ? <span className="tier-off">{offer.savePercent}% OFF</span> : null}
+                </span>
                 <span className="tier-price">{formatMoney(offer.each, offer.currencyCode)}</span>
                 <span className="tier-each">
                   {offer.quantity === 1 ? "Single price" : `each, ${formatMoney(offer.total, offer.currencyCode)} total`}

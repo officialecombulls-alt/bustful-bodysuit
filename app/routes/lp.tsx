@@ -15,6 +15,8 @@ import {
   bundleOffers,
   findVariant,
   formatMoney,
+  sizeChoices,
+  variantSizeFor,
 } from "~/components/lp/product";
 import { Compression, TrustStrip } from "~/components/lp/PearSections";
 import { type Review, Reviews, reviewSummary } from "~/components/lp/Reviews";
@@ -285,7 +287,8 @@ export default function LandingPage({ loaderData }: Route.ComponentProps) {
     : undefined;
   const firstShade = linkedShade?.name ?? model.shades[0]?.name ?? null;
   /** Every bodysuit starts on the first size option (customers change it per bodysuit). */
-  const firstSize = model.sizes[0] ?? "";
+  const choices = useMemo(() => sizeChoices(model), [model]);
+  const firstSize = choices.find((choice) => choice.variantSize)?.label ?? "";
   const [shade, setShade] = useState<string | null>(firstShade);
   const [quantity, setQuantity] = useState(DEFAULT_BUNDLE_QUANTITY);
   const [picks, setPicks] = useState<Pick[]>(() =>
@@ -321,7 +324,7 @@ export default function LandingPage({ loaderData }: Route.ComponentProps) {
     }
     const counts = new Map<string, number>();
     for (const [index, pick] of chosen.entries()) {
-      const variant = model.variants.length === 1 ? model.variants[0] : findVariant(model, pick.shade, pick.size || null);
+      const variant = model.variants.length === 1 ? model.variants[0] : findVariant(model, pick.shade, variantSizeFor(choices, pick.size));
       if (!variant || !variant.availableForSale) {
         setInvalidPick(index);
         setFormError(`Bodysuit ${index + 1} is sold out in that shade and size. Please choose another.`);
@@ -362,6 +365,7 @@ export default function LandingPage({ loaderData }: Route.ComponentProps) {
                 clearError();
               }}
               picks={picks}
+              sizeChoices={choices}
               onPickShade={(index, name) => {
                 setShade(name);
                 setPicks((current) => current.map((pick, i) => (i === index ? { ...pick, shade: name } : pick)));

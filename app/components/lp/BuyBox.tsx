@@ -1,7 +1,7 @@
-import { BRAND, DELIVERY_DAYS, SALE_NAME, orderSizes } from "~/lib/lp-config";
+import { BRAND, DELIVERY_DAYS, ORDERABLE_SIZES, SALE_NAME, UNAVAILABLE_SIZES } from "~/lib/lp-config";
 
 import { CountdownText, useDeliveryDate, useSaleActive } from "./Countdown";
-import { type BundleOffer, type ProductModel, findVariant, formatMoney } from "./product";
+import { type BundleOffer, type ProductModel, type SizeChoice, findVariant, formatMoney } from "./product";
 
 export type Pick = { shade: string | null; size: string };
 
@@ -23,6 +23,8 @@ type BuyBoxProps = {
   selected: BundleOffer | undefined;
   onSelect: (quantity: number) => void;
   picks: Pick[];
+  /** Size-chart sizes offered in each bodysuit's size menu, mapped to variant sizes. */
+  sizeChoices: SizeChoice[];
   onPickShade: (index: number, shade: string) => void;
   onPickSize: (index: number, size: string) => void;
   invalidPick: number | null;
@@ -152,6 +154,7 @@ export function BuyBox(props: BuyBoxProps) {
                     <span className="tier-sub">
                       {formatMoney(offer.each, offer.currencyCode)}
                       {offer.quantity > 1 ? " each" : ""}
+                      {offer.savePercent ? <span className="tier-off">{offer.savePercent}% OFF</span> : null}
                     </span>
                   </span>
                   <span className="tier-price">
@@ -202,13 +205,19 @@ export function BuyBox(props: BuyBoxProps) {
                               onChange={(event) => props.onPickSize(index, event.target.value)}
                             >
                               <option value="">Select size</option>
-                              {model.sizes.map((size) => {
-                                const variant = findVariant(model, pick.shade, size);
-                                const soldOut = !variant?.availableForSale;
+                              {props.sizeChoices.map((choice) => {
+                                const variant = choice.variantSize
+                                  ? findVariant(model, pick.shade, choice.variantSize)
+                                  : undefined;
+                                const note = !choice.variantSize
+                                  ? " (not available)"
+                                  : !variant?.availableForSale
+                                    ? " (sold out)"
+                                    : "";
                                 return (
-                                  <option key={size} value={size} disabled={soldOut}>
-                                    {size}
-                                    {soldOut ? " (sold out)" : ""}
+                                  <option key={choice.label} value={choice.label} disabled={Boolean(note)}>
+                                    {choice.label}
+                                    {note}
                                   </option>
                                 );
                               })}
@@ -303,15 +312,19 @@ export function BuyBox(props: BuyBoxProps) {
           </summary>
           <div className="info-body">
             <ul>
-              {orderSizes().map((group) => (
-                <li key={group.size}>
-                  {group.size} (chart sizes {group.chartSizes.join(" and ")}): waist {group.waist[0]}–{group.waist[1]} in, hip{" "}
-                  {group.hip[0]}–{group.hip[1]} in
+              {ORDERABLE_SIZES.map((row) => (
+                <li key={row.size}>
+                  {row.size} (US {row.us}): bust {row.bust[0]}–{row.bust[1]} in, waist {row.waist[0]}–{row.waist[1]} in, hip{" "}
+                  {row.hip[0]}–{row.hip[1]} in
                 </li>
               ))}
             </ul>
             <p>
-              Between two sizes? Choose the size for your larger measurement, or one size up for extra comfort.{" "}
+              {UNAVAILABLE_SIZES.length
+                ? `${UNAVAILABLE_SIZES.map((row) => row.size).join(" and ")} ${UNAVAILABLE_SIZES.length === 1 ? "isn't" : "aren't"} available yet. `
+                : ""}
+              These are body measurements, not garment sizes. Between two sizes? Choose the size for your larger
+              measurement, or one size up for extra comfort.{" "}
               <a href="#size">See the full size guide</a>.
             </p>
           </div>

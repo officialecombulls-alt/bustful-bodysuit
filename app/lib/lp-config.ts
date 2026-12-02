@@ -141,21 +141,15 @@ export const SIZE_ADVICE = [
   "If you prefer extra comfort for everyday wear, we recommend selecting one size up.",
 ];
 
-/** The sizes you can order, each with the combined measurement ranges of its chart rows. */
-export function orderSizes() {
-  const groups = new Map<string, { size: string; waist: [number, number]; hip: [number, number]; chartSizes: string[] }>();
-  for (const row of SIZE_CHART) {
-    if (!row.orderAs) continue;
-    const group = groups.get(row.orderAs);
-    if (!group) {
-      groups.set(row.orderAs, { size: row.orderAs, waist: [...row.waist], hip: [...row.hip], chartSizes: [row.size] });
-    } else {
-      group.waist = [Math.min(group.waist[0], row.waist[0]), Math.max(group.waist[1], row.waist[1])];
-      group.hip = [Math.min(group.hip[0], row.hip[0]), Math.max(group.hip[1], row.hip[1])];
-      group.chartSizes.push(row.size);
-    }
-  }
-  return [...groups.values()];
+/** Chart sizes that can be ordered (have a matching variant), and those that can't yet. */
+export const ORDERABLE_SIZES = SIZE_CHART.filter((row) => row.orderAs);
+export const UNAVAILABLE_SIZES = SIZE_CHART.filter((row) => !row.orderAs);
+
+/** "M–3XL" style range of the orderable chart sizes. */
+export function orderableSizeRange() {
+  const first = ORDERABLE_SIZES[0]?.size;
+  const last = ORDERABLE_SIZES[ORDERABLE_SIZES.length - 1]?.size;
+  return first && last && first !== last ? `${first} to ${last}` : first ?? "";
 }
 
 /** Inches → whole centimetres; lbs → whole kilograms. */

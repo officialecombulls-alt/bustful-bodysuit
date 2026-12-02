@@ -255,3 +255,8 @@ body{margin:0}
 .home .ugc-text{flex-shrink:0;-webkit-line-clamp:7}
 @media (max-width:1200px){.home .rating-big,.home .rating-side{grid-column:1/-1}}
 .home .ugc-body{flex:1}
+
+/* Bundle saving badge */
+.home .tier-qty{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.home .tier-off{padding:2px 8px;border-radius:999px;background:#fff;color:var(--plum);font-size:12px;font-weight:700;letter-spacing:.3px;opacity:1}
+.home .tier--best .tier-off{background:var(--plum);color:#fff}

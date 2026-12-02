@@ -550,3 +550,6 @@ body{margin:0}
 .lp .size-table tr>:first-child{position:sticky;left:0;z-index:1;background:#fff}
 .lp .size-table thead tr>:first-child{background:var(--petal)}
 @media(max-width:1200px){.lp .fit-table,.lp .label-col{grid-column:1/-1}.lp .label-col{margin-top:var(--head-gap)}}
+
+/* Bundle saving badge */
+.lp .tier-off{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:999px;background:#E7F4EC;color:#1F7A45;font-size:11px;font-weight:700;letter-spacing:.3px;vertical-align:1px}

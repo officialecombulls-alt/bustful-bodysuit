@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { shopifyImageUrl } from "~/lib/image";
-import { BRAND, orderSizes } from "~/lib/lp-config";
+import { BRAND, ORDERABLE_SIZES, orderableSizeRange } from "~/lib/lp-config";
 
 import { SizeTable } from "./SizeTable";
 import { CountdownText, useDeliveryDate, useSaleActive } from "./Countdown";
@@ -284,7 +284,7 @@ export function SizeGuide() {
               </div>
               <div>
                 <dt>Sizes</dt>
-                <dd>{orderSizes().map((group) => group.size).join(", ")}</dd>
+                <dd>{ORDERABLE_SIZES.map((row) => row.size).join(", ")}</dd>
               </div>
               <div>
                 <dt>Care</dt>
@@ -326,9 +326,6 @@ function bundleSentence(offers: BundleOffer[]) {
 
 export function Faq({ offers }: { offers: BundleOffer[] }) {
   const deliveryDate = useDeliveryDate();
-  const sizeLine = orderSizes()
-    .map((group) => `${group.size} fits a ${group.waist[0]}–${group.waist[1]} in waist`)
-    .join(", ");
   const items: Array<[string, string]> = [
     [
       "How strong is the compression?",
@@ -340,7 +337,7 @@ export function Faq({ offers }: { offers: BundleOffer[] }) {
     ],
     [
       "Which size should I order?",
-      `Use the size guide above: ${sizeLine}. If your waist and hips fall in different sizes, choose the size for your larger measurement. For extra comfort in everyday wear, go one size up.`,
+      `Measure your bust, waist and hips and match them to a size from ${orderableSizeRange()} in the size guide above. If your waist and hips fall in different sizes, choose the size for your larger measurement. For extra comfort in everyday wear, go one size up.`,
     ],
     [
       "Will it show under tight or white clothes?",

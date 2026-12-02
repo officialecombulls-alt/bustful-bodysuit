@@ -1,4 +1,4 @@
-import { type BundleTier, DEFAULT_SHADE_STYLE, SHADE_STYLES } from "~/lib/lp-config";
+import { type BundleTier, DEFAULT_SHADE_STYLE, SHADE_STYLES, SIZE_CHART } from "~/lib/lp-config";
 
 export type Money = { amount: string; currencyCode: string };
 
@@ -124,4 +124,26 @@ export function formatMoney(amount: number, currencyCode: string) {
 /** Same image file regardless of CDN size parameters. */
 export function sameImage(a: string, b: string) {
   return a.split("?")[0] === b.split("?")[0];
+}
+
+/**
+ * A size the shopper picks: a size-chart size (XS–3XL) and the product's size
+ * option value that ships for it (M and L → "M/L"). `variantSize` is null when
+ * no variant covers that chart size. If the chart doesn't match the product's
+ * sizes, the product's own sizes are offered instead.
+ */
+export type SizeChoice = { label: string; variantSize: string | null };
+
+export function sizeChoices(model: ProductModel): SizeChoice[] {
+  const fromChart = SIZE_CHART.map((row) => ({
+    label: row.size,
+    variantSize: row.orderAs && model.sizes.includes(row.orderAs) ? row.orderAs : null,
+  }));
+  if (fromChart.some((choice) => choice.variantSize)) return fromChart;
+  return model.sizes.map((size) => ({ label: size, variantSize: size }));
+}
+
+/** The variant size value for a picked chart size ("L" → "M/L"). */
+export function variantSizeFor(choices: SizeChoice[], label: string): string | null {
+  return choices.find((choice) => choice.label === label)?.variantSize ?? null;
 }
