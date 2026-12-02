@@ -160,7 +160,7 @@ export function HomeHero({
           <a className="hero-rating" href="#reviews">
             <Stars value={rating.average} />
             <span>
-              <strong>{rating.average.toFixed(1)}</strong> from {rating.count} review{rating.count === 1 ? "" : "s"}
+              <strong>{rating.average.toFixed(1)}</strong> from {rating.count.toLocaleString("en-US")} review{rating.count === 1 ? "" : "s"}
             </span>
           </a>
         ) : null}
@@ -540,7 +540,7 @@ export function ReviewsSummary({ rating, reviews }: { rating: Rating; reviews: R
             </span>
             <Stars value={rating.average} />
             <p className="lede muted">
-              Rated {rating.average.toFixed(1)} out of 5 from {rating.count} review{rating.count === 1 ? "" : "s"}.
+              Rated {rating.average.toFixed(1)} out of 5 from {rating.count.toLocaleString("en-US")} review{rating.count === 1 ? "" : "s"}.
             </p>
             <a className="btn btn--ghost" href={`${LP_PATH}#reviews`} style={{ justifySelf: "start" }}>
               Read the reviews

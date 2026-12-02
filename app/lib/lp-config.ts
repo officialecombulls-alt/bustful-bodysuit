@@ -53,6 +53,14 @@ export const SALE_NAME = "Cyber Week";
  */
 export const REVIEW_METAOBJECT_TYPE = "reviews";
 
+/**
+ * Total review count shown in the rating lines ("Rated 4.8 from 1,293 Reviews"),
+ * set by the merchant while their existing reviews are still being uploaded.
+ * The page shows whichever is larger: this number or the uploaded entries.
+ * Set to null to count only the uploaded entries.
+ */
+export const REVIEW_COUNT_TOTAL: number | null = 1293;
+
 /** "Order now and it arrives by …" = today + this many days (confirmed by the merchant). */
 export const DELIVERY_DAYS = 4;
 

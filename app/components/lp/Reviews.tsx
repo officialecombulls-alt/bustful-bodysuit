@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { shopifyImageUrl } from "~/lib/image";
+import { REVIEW_COUNT_TOTAL } from "~/lib/lp-config";
 
 import { Stars } from "./BuyBox";
 import type { LpImage } from "./product";
@@ -20,7 +21,8 @@ export type Review = {
 export function reviewSummary(reviews: Review[]) {
   if (!reviews.length) return null;
   const average = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
-  return { average: Math.round(average * 10) / 10, count: reviews.length };
+  const count = Math.max(REVIEW_COUNT_TOTAL ?? 0, reviews.length);
+  return { average: Math.round(average * 10) / 10, count };
 }
 
 /** "05/22/2025", as in the Judge.me widget. */
@@ -52,7 +54,7 @@ export function Reviews({ reviews }: { reviews: Review[] }) {
             <p className="revs-summary">
               <strong>{summary.average.toFixed(1)}</strong>
               <span>
-                {summary.count} review{summary.count === 1 ? "" : "s"}
+                {summary.count.toLocaleString("en-US")} review{summary.count === 1 ? "" : "s"}
               </span>
               {anyVerified ? (
                 <span className="revs-verified">
