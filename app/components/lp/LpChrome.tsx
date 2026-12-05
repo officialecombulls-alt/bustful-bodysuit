@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-import { BRAND, DELIVERY_RANGE, SALE_NAME } from "~/lib/lp-config";
+import { BRAND, SALE_NAME } from "~/lib/lp-config";
 
 import { SaleContext, useDeliveryDate, useSaleActive } from "./Countdown";
 
@@ -12,10 +12,10 @@ export function Announcement({ maxSavePercent }: { maxSavePercent: number | null
       {saleActive && maxSavePercent ? (
         <>
           <strong>{SALE_NAME}:</strong> up to {maxSavePercent}% off bundles
-          <span className="hide-sm">. Delivered in {DELIVERY_RANGE} days</span>.
+          <span className="hide-sm">. Free shipping worldwide</span>.
         </>
       ) : (
-        <>Delivered in {DELIVERY_RANGE} days, with tracking by email.</>
+        <>Free shipping worldwide, with tracking by email.</>
       )}
     </div>
   );
@@ -210,7 +210,7 @@ export function StickyBar({ label, watchId }: { label: string; watchId: string }
     <div className={`sticky${shown ? " is-shown" : ""}`} aria-hidden={!shown}>
       <div className="sticky-text">
         <strong>{label}</strong>
-        <span className="small muted">Arrives {deliveryDate ?? `in ${DELIVERY_RANGE} days`}</span>
+        <span className="small muted">Arrives by {deliveryDate ?? "…"}</span>
       </div>
       <a ref={linkRef} className="btn" href="#buy" tabIndex={shown ? 0 : -1}>
         Choose your bundle

@@ -92,7 +92,7 @@ Keep subjects centred. Big PNGs are fine; the Shopify CDN serves small versions.
 
 ## 5. Shipping and Markets
 
-- **Settings → Shipping and delivery:** for every zone you ship to, add the shipping rate you charge. The page does not promise free shipping: it says the cost is shown at checkout, and promises arrival **5–8 days** after the order (`DELIVERY_DAYS_MIN` / `DELIVERY_DAYS_MAX` in `app/lib/lp-config.ts`). Name the rate so it matches, for example "Tracked shipping (5–8 days)", and put the same in the Shipping policy.
+- **Settings → Shipping and delivery:** for every zone you ship to, add a free rate, for example "Free shipping (with tracking)" at **$0.00**. The page promises free worldwide shipping and arrival **4 days** after the order.
 - **Settings → Markets:** every country you ship to must be in an active market, or it can't check out.
 
 ## 6. Store basics

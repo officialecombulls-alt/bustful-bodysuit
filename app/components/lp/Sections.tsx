@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { shopifyImageUrl } from "~/lib/image";
-import { BRAND, DELIVERY_RANGE, ORDERABLE_SIZES, orderableSizeRange } from "~/lib/lp-config";
+import { BRAND, ORDERABLE_SIZES, orderableSizeRange } from "~/lib/lp-config";
 
 import { SizeTable } from "./SizeTable";
 import { CountdownText, useDeliveryDate, useSaleActive } from "./Countdown";
@@ -350,7 +350,7 @@ export function Faq({ offers }: { offers: BundleOffer[] }) {
     ["How do I wash it?", "Hand wash cold and lay flat to dry. Skip the dryer: heat wears out the stretch."],
     [
       "When will my order arrive?",
-      `Orders arrive in ${DELIVERY_RANGE} days${deliveryDate ? `: order today and it’s estimated to arrive ${deliveryDate}` : ""}. The shipping cost for your address is shown at checkout before you pay, and your tracking link is emailed when it ships.`,
+      `Order today and it’s estimated to arrive by ${deliveryDate ?? "4 days from now"}. Shipping is free worldwide, and your tracking link is emailed when it ships.`,
     ],
     [
       "How does the bundle discount work?",
@@ -397,7 +397,7 @@ export function FinalCta({ best }: { best: BundleOffer | undefined }) {
           <h2 className="display h-l" id="h-final">
             {heading}
           </h2>
-          <p>Mix any shades and sizes. Delivered in {DELIVERY_RANGE} days.</p>
+          <p>Plus free shipping worldwide. Mix any shades and sizes.</p>
         </div>
         <div className="final-act">
           {saleActive ? (
