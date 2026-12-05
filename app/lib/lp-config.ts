@@ -61,8 +61,14 @@ export const REVIEW_METAOBJECT_TYPE = "reviews";
  */
 export const REVIEW_COUNT_TOTAL: number | null = 1293;
 
-/** "Order now and it arrives by …" = today + this many days (confirmed by the merchant). */
-export const DELIVERY_DAYS = 4;
+/**
+ * Delivery window in days after the order (confirmed by the merchant: 5–8 days).
+ * Shipping is not free: the rate is charged at checkout from Shopify's shipping settings.
+ */
+export const DELIVERY_DAYS_MIN = 5;
+export const DELIVERY_DAYS_MAX = 8;
+/** "5–8" */
+export const DELIVERY_RANGE = `${DELIVERY_DAYS_MIN}–${DELIVERY_DAYS_MAX}`;
 
 export type BundleTier = {
   quantity: number;

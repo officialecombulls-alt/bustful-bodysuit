@@ -201,7 +201,7 @@ export function meta() {
     {
       name: "description",
       content:
-        "The Sculpt Bodysuit: seamless light compression, built-in cups and mid-thigh legs in Cocoa, Black and Nude. Free shipping worldwide, 30-day returns and size exchanges.",
+        "The Sculpt Bodysuit: seamless light compression, built-in cups and mid-thigh legs in Cocoa, Black and Nude. Delivered in 5–8 days, 30-day returns and size exchanges.",
     },
   ];
 }

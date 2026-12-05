@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
-import { DELIVERY_DAYS, SALE_END } from "~/lib/lp-config";
+import { DELIVERY_DAYS_MAX, DELIVERY_DAYS_MIN, SALE_END } from "~/lib/lp-config";
 
 type Remaining = { ms: number; d: number; h: number; m: number; s: number };
 
@@ -59,13 +59,27 @@ export function CountdownText() {
   return <>{`${pad(left.d)}d ${pad(left.h)}h ${pad(left.m)}m ${pad(left.s)}s`}</>;
 }
 
-/** "Fri, Dec 4": today + DELIVERY_DAYS in the shopper's own timezone, or null before mount. */
+/**
+ * Estimated delivery window, "Dec 10–13" (or "Dec 29 – Jan 1" across months):
+ * today + DELIVERY_DAYS_MIN to today + DELIVERY_DAYS_MAX in the shopper's own
+ * timezone, or null before mount.
+ */
 export function useDeliveryDate(): string | null {
   const [label, setLabel] = useState<string | null>(null);
   useEffect(() => {
-    const date = new Date();
-    date.setDate(date.getDate() + DELIVERY_DAYS);
-    setLabel(date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }));
+    const day = (offset: number) => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      return date;
+    };
+    const from = day(DELIVERY_DAYS_MIN);
+    const to = day(DELIVERY_DAYS_MAX);
+    const month = (date: Date) => date.toLocaleDateString("en-US", { month: "short" });
+    setLabel(
+      month(from) === month(to)
+        ? `${month(from)} ${from.getDate()}–${to.getDate()}`
+        : `${month(from)} ${from.getDate()} – ${month(to)} ${to.getDate()}`,
+    );
   }, []);
   return label;
 }

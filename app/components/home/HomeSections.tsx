@@ -6,7 +6,7 @@ import type { Review } from "~/components/lp/Reviews";
 import { SlotImage } from "~/components/lp/Sections";
 import { SizeTable } from "~/components/lp/SizeTable";
 import { shopifyImageUrl } from "~/lib/image";
-import { BRAND, DELIVERY_DAYS, LP_PATH, SALE_NAME } from "~/lib/lp-config";
+import { BRAND, DELIVERY_RANGE, LP_PATH, SALE_NAME } from "~/lib/lp-config";
 
 /* Home page sections, ported 1:1 from reference/home/source.html. Prices, shades,
    ratings and photos come from Shopify; empty photo slots show their image prompt. */
@@ -57,10 +57,10 @@ export function HomeAnnouncement({ maxSavePercent }: { maxSavePercent: number | 
     <div className="announce" role="region" aria-label="Offer">
       {saleActive && maxSavePercent ? (
         <>
-          <strong>{SALE_NAME}:</strong> up to {maxSavePercent}% off bundles. Free shipping worldwide.
+          <strong>{SALE_NAME}:</strong> up to {maxSavePercent}% off bundles. Delivered in {DELIVERY_RANGE} days.
         </>
       ) : (
-        <>Free shipping worldwide, with tracking by email.</>
+        <>Delivered in {DELIVERY_RANGE} days, with tracking by email.</>
       )}
     </div>
   );
@@ -182,8 +182,8 @@ export function HomeHero({
         <div className="hero-facts">
           <span>
             <Truck />
-            Arrives by{" "}
-            <strong style={{ color: "var(--ink)", fontWeight: 600 }}>{deliveryDate ?? `${DELIVERY_DAYS} days`}</strong>
+            Arrives{" "}
+            <strong style={{ color: "var(--ink)", fontWeight: 600 }}>{deliveryDate ?? `in ${DELIVERY_RANGE} days`}</strong>
           </span>
           <span>
             <Returns />
@@ -236,14 +236,15 @@ export function Promises() {
     {
       icon: (
         <Svg size={26} stroke="var(--plum)">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" />
+          <circle cx="7" cy="12" r="3.5" />
+          <circle cx="12" cy="12" r="3.5" />
+          <circle cx="17" cy="12" r="3.5" />
         </Svg>
       ),
-      title: "Free worldwide shipping",
-      text: "No minimum spend",
+      title: "Mix shades and sizes",
+      text: "In any bundle",
     },
-    { icon: <Truck size={26} stroke="var(--plum)" />, title: `Arrives in about ${DELIVERY_DAYS} days`, text: "Tracking link by email" },
+    { icon: <Truck size={26} stroke="var(--plum)" />, title: `Arrives in ${DELIVERY_RANGE} days`, text: "Tracking link by email" },
     { icon: <Returns size={26} stroke="var(--plum)" />, title: "30-day returns", text: "Size exchanges, subject to stock" },
     {
       icon: (
@@ -596,7 +597,7 @@ export function HomeFaq() {
     },
     {
       q: "How long does delivery take?",
-      a: `Shipping is free worldwide with no minimum spend. Orders arrive in about ${DELIVERY_DAYS} days, and your tracking link is emailed when your order ships.`,
+      a: `Orders arrive in ${DELIVERY_RANGE} days, and your tracking link is emailed when your order ships. The shipping cost for your address is shown at checkout before you pay.`,
     },
     {
       q: "What if it doesn't fit?",
@@ -651,7 +652,7 @@ export function Closing({ best, image }: { best: BundleOffer | undefined; image:
             <h2 className="h h-l" id="h-close">
               {heading}
             </h2>
-            <p className="lede">Mix Cocoa, Black and Nude in any sizes. Free shipping worldwide.</p>
+            <p className="lede">Mix Cocoa, Black and Nude in any sizes. Delivered in {DELIVERY_RANGE} days.</p>
             <a className="btn" href={`${LP_PATH}#buy`} style={{ justifySelf: "start" }}>
               Choose your bundle
             </a>

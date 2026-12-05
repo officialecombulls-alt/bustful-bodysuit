@@ -1,5 +1,5 @@
 import { shopifyImageUrl } from "~/lib/image";
-import { BRAND, DELIVERY_DAYS } from "~/lib/lp-config";
+import { BRAND, DELIVERY_RANGE } from "~/lib/lp-config";
 
 import { Icon } from "./BuyBox";
 import type { LpImage } from "./product";
@@ -91,10 +91,10 @@ const TRUST = [
   { icon: "home", title: "In Stock", text: "In stock and ready to ship. Get your bodysuit now!" },
   {
     icon: "clock",
-    title: "Fast Delivery",
-    text: `Arrives in about ${DELIVERY_DAYS} days, with a tracking link emailed when it ships.`,
+    title: `${DELIVERY_RANGE} Day Delivery`,
+    text: `Arrives in ${DELIVERY_RANGE} days from your order.`,
   },
-  { icon: "truck", title: "Free Shipping", text: "Enjoy free shipping worldwide on every order, with no minimum spend." },
+  { icon: "truck", title: "Tracked Shipping", text: "Tracking link emailed when it ships. Shipping cost is shown at checkout." },
   { icon: "card", title: "Secure Checkout", text: "Secure Shopify checkout with encrypted payment options." },
   { icon: "chat", title: "Support", text: `Email ${BRAND.email}. We're here to answer questions and help with sizing.` },
 ];
